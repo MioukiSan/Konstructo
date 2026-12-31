@@ -124,18 +124,17 @@
                     </div>
                 </div>
                 @else
-                <!-- For staff/admin users - show applications they've processed -->
                 <div class="space-y-3">
                     <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded-lg transition">
-                        <span class="text-sm text-gray-600">Applications Processed</span>
+                        <span class="text-sm text-gray-600">{{ $user->role === 'applicant' ? 'Total Applications' : 'Applications Processed' }}</span>
                         <span class="text-sm font-bold text-gray-800">{{ $user->total_applications ?? 0 }}</span>
                     </div>
                     <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded-lg transition">
-                        <span class="text-sm text-gray-600">Marked as Draft</span>
+                        <span class="text-sm text-gray-600">{{ $user->role === 'applicant' ? 'Draft' : 'Marked as Draft' }}</span>
                         <span class="text-sm font-bold text-gray-500">{{ $user->draft_count ?? 0 }}</span>
                     </div>
                     <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded-lg transition">
-                        <span class="text-sm text-gray-600">Marked as Pending</span>
+                        <span class="text-sm text-gray-600">{{ $user->role === 'applicant' ? 'Pending' : 'Marked as Pending' }}</span>
                         <span class="text-sm font-bold text-yellow-600">{{ $user->pending_count ?? 0 }}</span>
                     </div>
                     <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded-lg transition">
@@ -231,12 +230,7 @@
             <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                 <div class="px-6 py-4 bg-gradient-to-r from-[#155386] to-[#1F363D] text-white flex justify-between items-center">
                     <h2 class="text-lg font-semibold">Account Information</h2>
-                    <button onclick="openEditModal('account')" class="text-white hover:text-gray-200 transition flex items-center gap-1 text-sm bg-white/20 px-3 py-1 rounded-lg hover:bg-white/30">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                        </svg>
-                        Edit
-                    </button>
+                    <span class="text-xs bg-white/20 px-3 py-1 rounded-full">Managed on Ligao Hub</span>
                 </div>
                 
                 <div class="p-6">
@@ -351,93 +345,18 @@
                 </div>
                 
                 <div class="p-6">
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <p class="text-sm font-medium text-gray-800">Password</p>
-                                    <p class="text-xs text-gray-500">Last changed {{ optional($user->profile)->password_changed_at ? optional($user->profile)->password_changed_at->diffForHumans() : 'Never' }}</p>
-                                </div>
-                            </div>
-                            <button onclick="openEditModal('password')" class="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition text-sm shadow-sm">
-                                Change Password
-                            </button>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-blue-50 border border-blue-100 rounded-lg">
+                        <div>
+                            <p class="text-sm font-medium text-gray-800">Managed on Ligao Hub</p>
+                            <p class="text-xs text-gray-600 mt-1">Password, two-factor authentication, and active sessions are managed centrally in your Ligao Hub account.</p>
                         </div>
-
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                                    <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <p class="text-sm font-medium text-gray-800">Two-Factor Authentication</p>
-                                    <p class="text-xs text-gray-500">{{ optional($user->profile)->two_factor_enabled ? 'Enabled' : 'Protect your account with 2FA' }}</p>
-                                </div>
-                            </div>
-                            <button onclick="openEditModal('2fa')" class="px-4 py-2 {{ optional($user->profile)->two_factor_enabled ? 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50' : 'bg-[#155386] text-white hover:bg-[#40798C]' }} rounded-lg transition text-sm shadow-sm">
-                                {{ optional($user->profile)->two_factor_enabled ? 'Disable' : 'Enable' }}
-                            </button>
-                        </div>
-
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
-                                    <svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <p class="text-sm font-medium text-gray-800">Active Sessions</p>
-                                    <p class="text-xs text-gray-500">You're logged in on {{ $user->sessions()->count() ?? 1 }} device(s)</p>
-                                </div>
-                            </div>
-                            <button onclick="openEditModal('sessions')" class="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition text-sm shadow-sm">
-                                Manage
-                            </button>
-                        </div>
+                        <a href="{{ \App\Http\Controllers\Auth\HubSsoController::hubUrl() }}" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center px-4 py-2 bg-[#155386] text-white rounded-lg hover:bg-[#40798C] transition text-sm font-medium whitespace-nowrap">
+                            Open Ligao Hub
+                        </a>
                     </div>
                 </div>
             </div>
-
-            <!-- Danger Zone Card - Admin only -->
-            @if($user->role === 'admin')
-            <div class="bg-white rounded-xl shadow-sm border border-red-200 overflow-hidden">
-                <div class="px-6 py-4 bg-red-600 text-white">
-                    <h2 class="text-lg font-semibold">Danger Zone</h2>
-                </div>
-                
-                <div class="p-6">
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg">
-                            <div>
-                                <p class="text-sm font-medium text-gray-800">Deactivate Account</p>
-                                <p class="text-xs text-gray-500">Temporarily disable your account</p>
-                            </div>
-                            <button onclick="openEditModal('deactivate')" class="px-4 py-2 bg-white border border-red-300 text-red-600 rounded-lg hover:bg-red-50 transition text-sm">
-                                Deactivate
-                            </button>
-                        </div>
-                        
-                        <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg">
-                            <div>
-                                <p class="text-sm font-medium text-gray-800">Delete Account</p>
-                                <p class="text-xs text-gray-500">Permanently delete your account and all data</p>
-                            </div>
-                            <button onclick="openEditModal('delete')" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition text-sm">
-                                Delete
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            @endif
         </div>
     </div>
 </div>
@@ -530,28 +449,13 @@
                                 </div>
                             </div>
 
-                            <!-- Account Information Fields -->
-                            <div id="account-fields" class="space-y-4 hidden">
-                                <div class="space-y-4">
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
-                                        <input type="text" name="username" value="{{ old('username', $user->username) }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#155386]">
-                                        <p class="text-xs text-gray-500 mt-1">Your unique username for login</p>
-                                    </div>
-                                    <div class="bg-blue-50 p-4 rounded-lg">
-                                        <p class="text-sm text-blue-700">
-                                            <span class="font-medium">Note:</span> Changing your username will affect how you log in.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-
                             <!-- Contact Information Fields -->
                             <div id="contact-fields" class="space-y-4 hidden">
                                 <div class="grid grid-cols-1 gap-4">
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
-                                        <input type="email" name="email" value="{{ old('email', $user->email) }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#155386]">
+                                        <input type="email" value="{{ $user->email }}" readonly disabled class="w-full px-4 py-2 border border-gray-200 rounded-lg bg-gray-100 text-gray-500 cursor-not-allowed">
+                                        <p class="text-xs text-gray-500 mt-1">Email is managed on your Ligao Hub account.</p>
                                     </div>
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-2">Mobile Number</label>
@@ -600,25 +504,6 @@
                                     </div>
                                 </div>
                             </div>
-
-                            <!-- Password Change Fields -->
-                            <div id="password-fields" class="space-y-4 hidden">
-                                <div class="space-y-4">
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-2">Current Password</label>
-                                        <input type="password" name="current_password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#155386]">
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-2">New Password</label>
-                                        <input type="password" name="new_password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#155386]">
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-2">Confirm New Password</label>
-                                        <input type="password" name="new_password_confirmation" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#155386]">
-                                    </div>
-                                    <p class="text-xs text-gray-500">Password must be at least 8 characters long</p>
-                                </div>
-                            </div>
                         </div>
                         
                         <!-- Modal Footer -->
@@ -650,27 +535,19 @@
         
         // Hide all field sections
         document.getElementById('personal-fields')?.classList.add('hidden');
-        document.getElementById('account-fields')?.classList.add('hidden');
         document.getElementById('contact-fields')?.classList.add('hidden');
         document.getElementById('address-fields')?.classList.add('hidden');
-        document.getElementById('password-fields')?.classList.add('hidden');
         
         // Show the selected section
         if (type === 'personal') {
             document.getElementById('personal-fields').classList.remove('hidden');
             modalTitle.textContent = 'Edit Personal Information';
-        } else if (type === 'account') {
-            document.getElementById('account-fields').classList.remove('hidden');
-            modalTitle.textContent = 'Edit Account Information';
         } else if (type === 'contact') {
             document.getElementById('contact-fields').classList.remove('hidden');
             modalTitle.textContent = 'Edit Contact Information';
         } else if (type === 'address') {
             document.getElementById('address-fields').classList.remove('hidden');
             modalTitle.textContent = 'Edit Address Information';
-        } else if (type === 'password') {
-            document.getElementById('password-fields').classList.remove('hidden');
-            modalTitle.textContent = 'Change Password';
         } else {
             modalTitle.textContent = 'Edit Information';
         }

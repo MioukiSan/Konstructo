@@ -13,21 +13,70 @@ use App\Notifications\StaffStatusChangeNotification;
 use App\Notifications\FSECUploadedNotification;
 use App\Notifications\BFPCommentsAddedNotification;
 use App\Notifications\PaymentProofUploadedNotification;
-use App\Notifications\PaymentProofVerifiedNotification;
 use App\Notifications\PaymentProofRejectedNotification;
 use App\Notifications\CertificateUploadedNotification;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class NotificationService
 {
     protected $gmailService;
+    protected HubNotificationService $hubNotifications;
 
-    public function __construct(GmailService $gmailService)
+    public function __construct(GmailService $gmailService, ?HubNotificationService $hubNotifications = null)
     {
         $this->gmailService = $gmailService;
+        $this->hubNotifications = $hubNotifications ?? app(HubNotificationService::class);
+    }
+
+    /**
+     * Queue a centralized notification (in-app, push, and optional email) via Ligao Hub.
+     *
+     * @param  User|iterable<int, User>  $recipients
+     * @param  array<string, mixed>  $actionData
+     */
+    private function dispatchToHub(
+        User|iterable $recipients,
+        string $title,
+        string $message,
+        string $type,
+        array $actionData = [],
+        bool $sendEmail = true,
+        ?string $emailSubject = null,
+        ?string $emailActionUrl = null,
+        ?string $deduplicationKey = null,
+    ): bool {
+        if (! (bool) config('services.hub.centralized_notifications', true) || ! $this->hubNotifications->isConfigured()) {
+            return false;
+        }
+
+        $users = $recipients instanceof User ? [$recipients] : $recipients;
+        $hubIds = [];
+        foreach ($users as $user) {
+            if ($user instanceof User && is_string($user->hub_user_id) && Str::isUuid($user->hub_user_id)) {
+                $hubIds[] = $user->hub_user_id;
+            }
+        }
+
+        if ($hubIds === []) {
+            return false;
+        }
+
+        return $this->hubNotifications->queue(
+            recipientHubUserIds: $hubIds,
+            title: $title,
+            message: $message,
+            type: $type,
+            actionData: $actionData,
+            sendEmail: $sendEmail,
+            emailSubject: $emailSubject ?? $title,
+            emailActionUrl: $emailActionUrl,
+            emailActionLabel: 'View Application',
+            deduplicationKey: $deduplicationKey,
+        );
     }
 
     /**
@@ -163,18 +212,35 @@ class NotificationService
         
         Log::info("Payment proof notifications sent to {$staffNotifiedCount} staff members");
         
-        // Also send email to staff as backup
-        try {
-            $subject = 'New Payment Proof Uploaded - Action Required';
-            $appUrl = env('APP_URL') . "/staff/application-details/{$application->id}";
-            
-            foreach ($staffUsers as $staff) {
-                $htmlContent = $this->getPaymentProofStaffEmailContent($application, $paymentProof, $staff, $appUrl);
-                $this->gmailService->sendEmail($staff->email, $subject, $htmlContent);
-                Log::info('✅ Payment proof email sent to staff: ' . $staff->email);
+        // Dispatch via Ligao Hub (in-app + centralized email), falling back to GmailService if unconfigured
+        $appUrl = rtrim((string) config('app.url'), '/') . "/staff/application-details/{$application->id}";
+        $hubDispatched = $this->dispatchToHub(
+            recipients: $staffUsers,
+            title: 'New Payment Proof Uploaded',
+            message: "A new Official Receipt was uploaded for application #{$application->application_number}.",
+            type: 'konstrukto_payment_proof_uploaded',
+            actionData: [
+                'application_id' => $application->id,
+                'payment_proof_id' => $paymentProof->id,
+                'target_route' => "/staff/application-details/{$application->id}",
+            ],
+            sendEmail: true,
+            emailSubject: 'New Payment Proof Uploaded - Action Required',
+            emailActionUrl: $appUrl,
+            deduplicationKey: "konstrukto:payment_proof:{$paymentProof->id}:uploaded",
+        );
+
+        if (! $hubDispatched) {
+            try {
+                $subject = 'New Payment Proof Uploaded - Action Required';
+                foreach ($staffUsers as $staff) {
+                    $htmlContent = $this->getPaymentProofStaffEmailContent($application, $paymentProof, $staff, $appUrl);
+                    $this->gmailService->sendEmail($staff->email, $subject, $htmlContent);
+                    Log::info('✅ Payment proof email sent to staff: ' . $staff->email);
+                }
+            } catch (\Exception $e) {
+                Log::error('❌ Failed to send payment proof emails to staff: ' . $e->getMessage());
             }
-        } catch (\Exception $e) {
-            Log::error('❌ Failed to send payment proof emails to staff: ' . $e->getMessage());
         }
         
         Log::info('========== NOTIFY STAFF PAYMENT PROOF UPLOADED END ==========');
@@ -194,26 +260,37 @@ class NotificationService
             return;
         }
         
-        // Send database notification to applicant
-        try {
-            $applicant->notify(new PaymentProofVerifiedNotification($application, $staff, $paymentProof));
-            Log::info('✅ Database notification sent to applicant');
-        } catch (\Exception $e) {
-            Log::error('❌ Failed to send database notification: ' . $e->getMessage());
-        }
-        
-        // Send email notification via GmailService
-        try {
-            $this->gmailService->sendORVerificationEmail(
-                $applicant->email,
-                $application->application_number,
-                $applicant->first_name,
-                $application->id,
-                $staff->first_name . ' ' . $staff->last_name
-            );
-            Log::info('✅ Email notification sent to applicant');
-        } catch (\Exception $e) {
-            Log::error('❌ Failed to send email notification: ' . $e->getMessage());
+        // Dispatch via Ligao Hub (in-app + centralized email), falling back to GmailService if unconfigured
+        $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$application->id}";
+        $hubDispatched = $this->dispatchToHub(
+            recipients: $applicant,
+            title: 'Payment Proof Verified',
+            message: "Your payment proof (OR) for application #{$application->application_number} has been verified by {$staff->first_name} {$staff->last_name}.",
+            type: 'konstrukto_payment_proof_verified',
+            actionData: [
+                'application_id' => $application->id,
+                'payment_proof_id' => $paymentProof->id,
+                'target_route' => "/applicant/application-details/{$application->id}",
+            ],
+            sendEmail: true,
+            emailSubject: "Payment Proof Verified - Application #{$application->application_number}",
+            emailActionUrl: $appUrl,
+            deduplicationKey: "konstrukto:payment_proof:{$paymentProof->id}:verified",
+        );
+
+        if (! $hubDispatched) {
+            try {
+                $this->gmailService->sendORVerificationEmail(
+                    $applicant->email,
+                    $application->application_number,
+                    $applicant->first_name,
+                    $application->id,
+                    $staff->first_name . ' ' . $staff->last_name
+                );
+                Log::info('✅ Email notification sent to applicant');
+            } catch (\Exception $e) {
+                Log::error('❌ Failed to send email notification: ' . $e->getMessage());
+            }
         }
         
         // Log activity
@@ -257,19 +334,38 @@ class NotificationService
             Log::error('❌ Failed to send database notification: ' . $e->getMessage());
         }
         
-        // Send email notification via GmailService
-        try {
-            $this->gmailService->sendORRejectionEmail(
-                $applicant->email,
-                $application->application_number,
-                $applicant->first_name,
-                $application->id,
-                $staff->first_name . ' ' . $staff->last_name,
-                $reason
-            );
-            Log::info('✅ Email notification sent to applicant');
-        } catch (\Exception $e) {
-            Log::error('❌ Failed to send email notification: ' . $e->getMessage());
+        $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$application->id}";
+        $hubDispatched = $this->dispatchToHub(
+            recipients: $applicant,
+            title: 'Payment Proof Rejected',
+            message: "Your payment proof (OR) for application #{$application->application_number} was rejected. Reason: {$reason}",
+            type: 'konstrukto_payment_proof_rejected',
+            actionData: [
+                'application_id' => $application->id,
+                'payment_proof_id' => $paymentProof->id,
+                'target_route' => "/applicant/application-details/{$application->id}",
+            ],
+            sendEmail: true,
+            emailSubject: "Payment Proof Rejected - Application #{$application->application_number}",
+            emailActionUrl: $appUrl,
+            deduplicationKey: "konstrukto:payment_proof:{$paymentProof->id}:rejected",
+        );
+
+        if (! $hubDispatched) {
+            // Send email notification via GmailService
+            try {
+                $this->gmailService->sendORRejectionEmail(
+                    $applicant->email,
+                    $application->application_number,
+                    $applicant->first_name,
+                    $application->id,
+                    $staff->first_name . ' ' . $staff->last_name,
+                    $reason
+                );
+                Log::info('✅ Email notification sent to applicant');
+            } catch (\Exception $e) {
+                Log::error('❌ Failed to send email notification: ' . $e->getMessage());
+            }
         }
         
         // Log activity
@@ -555,6 +651,26 @@ public function applicationSubmitted(ApplicationDocument $application)
         ]);
         
         $subject = 'Application Submitted Successfully - Konstructo';
+        $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$application->id}";
+        $hubDispatched = $this->dispatchToHub(
+            recipients: $applicant,
+            title: 'Application Submitted Successfully',
+            message: "Your building permit application #{$application->application_number} has been submitted and is now pending review.",
+            type: 'konstrukto_application_submitted',
+            actionData: [
+                'application_id' => $application->id,
+                'target_route' => "/applicant/application-details/{$application->id}",
+            ],
+            sendEmail: true,
+            emailSubject: $subject,
+            emailActionUrl: $appUrl,
+            deduplicationKey: "konstrukto:application:{$application->id}:submitted",
+        );
+
+        if ($hubDispatched) {
+            return true;
+        }
+
         $htmlContent = $this->getApplicationSubmittedEmailContent($application, $applicant);
         
         try {
@@ -925,17 +1041,36 @@ public function applicationSubmitted(ApplicationDocument $application)
             Log::error($e->getTraceAsString());
         }
 
-        try {
-            $this->gmailService->sendStatusEmail(
-                $applicant->email,
-                $newStatus,
-                $application->application_number,
-                $applicant->first_name,
-                $application->id
-            );
-            Log::info('✅ Status email sent via GmailService');
-        } catch (\Exception $e) {
-            Log::error('❌ Failed to send status email: ' . $e->getMessage());
+        $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$application->id}";
+        $hubDispatched = $this->dispatchToHub(
+            recipients: $applicant,
+            title: 'Application Status Updated',
+            message: "Your application #{$application->application_number} status changed from {$oldStatus} to {$newStatus}.",
+            type: 'konstrukto_application_status',
+            actionData: [
+                'application_id' => $application->id,
+                'old_status' => $oldStatus,
+                'new_status' => $newStatus,
+                'target_route' => "/applicant/application-details/{$application->id}",
+            ],
+            sendEmail: true,
+            emailSubject: "Application #{$application->application_number} Status: " . ucfirst(str_replace('-', ' ', $newStatus)),
+            emailActionUrl: $appUrl,
+        );
+
+        if (! $hubDispatched) {
+            try {
+                $this->gmailService->sendStatusEmail(
+                    $applicant->email,
+                    $newStatus,
+                    $application->application_number,
+                    $applicant->first_name,
+                    $application->id
+                );
+                Log::info('✅ Status email sent via GmailService');
+            } catch (\Exception $e) {
+                Log::error('❌ Failed to send status email: ' . $e->getMessage());
+            }
         }
 
         if (in_array($newStatus, ['verified', 'approved', 'rejected'])) {
@@ -1041,6 +1176,19 @@ public function applicationSubmitted(ApplicationDocument $application)
         
         Log::info('Staff to notify count: ' . $staff->count());
         
+        $this->dispatchToHub(
+            recipients: $staff,
+            title: 'New Building Permit Application',
+            message: "Application #{$application->application_number} was submitted by {$applicant->first_name} {$applicant->last_name}.",
+            type: 'konstrukto_new_application',
+            actionData: [
+                'application_id' => $application->id,
+                'target_route' => "/staff/application-details/{$application->id}",
+            ],
+            sendEmail: false,
+            deduplicationKey: "konstrukto:application:{$application->id}:staff_new",
+        );
+
         foreach ($staff as $user) {
             try {
                 $user->notify(new NewApplicationNotification($application, $applicant));
@@ -1130,6 +1278,19 @@ public function applicationSubmitted(ApplicationDocument $application)
         
         Log::info('Notifying ' . $staff->count() . ' staff members about status change');
         
+        $this->dispatchToHub(
+            recipients: $staff,
+            title: 'New Building Permit Application',
+            message: "Application #{$application->application_number} was submitted by {$applicant->first_name} {$applicant->last_name}.",
+            type: 'konstrukto_new_application',
+            actionData: [
+                'application_id' => $application->id,
+                'target_route' => "/staff/application-details/{$application->id}",
+            ],
+            sendEmail: false,
+            deduplicationKey: "konstrukto:application:{$application->id}:staff_new",
+        );
+
         foreach ($staff as $user) {
             try {
                 $user->notify(new StaffStatusChangeNotification(
@@ -1167,7 +1328,7 @@ public function applicationSubmitted(ApplicationDocument $application)
      */
     private function getApplicationSubmittedEmailContent(ApplicationDocument $application, User $applicant)
     {
-        $appUrl = env('APP_URL') . "/applicant/application-details/{$application->id}";
+        $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$application->id}";
         $greeting = "Dear " . ($applicant->first_name ?? 'Valued User') . ",";
         $applicationNumber = $application->application_number;
         
@@ -1278,7 +1439,7 @@ public function applicationSubmitted(ApplicationDocument $application)
      */
     private function getFSECEmailContent(ApplicationDocument $application, User $bfpUser, $fsecLink, $filename)
     {
-        $appUrl = env('APP_URL') . "/applicant/application-details/{$application->id}";
+        $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$application->id}";
         $applicant = $application->user;
         $greeting = "Dear " . ($applicant->first_name ?? 'Valued User') . ",";
         
@@ -1351,7 +1512,7 @@ public function applicationSubmitted(ApplicationDocument $application)
      */
     private function getBFPCommentsEmailContent(ApplicationDocument $application, User $bfpUser, $comments)
     {
-        $appUrl = env('APP_URL') . "/applicant/application-details/{$application->id}";
+        $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$application->id}";
         $applicant = $application->user;
         $greeting = "Dear " . ($applicant->first_name ?? 'Valued User') . ",";
         
@@ -1514,14 +1675,32 @@ public function notifyOwnershipDocumentRemark(ApplicationDocument $application, 
         Log::error('Failed to send database notification: ' . $e->getMessage());
     }
     
-    // Send email with the correct document name
-    try {
-        $subject = "Clarification Needed: {$safeDocumentName} - Application #{$application->application_number}";
-        $htmlContent = $this->getOwnershipDocumentRemarkEmailContent($application, $staff, $documentKey, $safeDocumentName, $remark);
-        $this->gmailService->sendEmail($applicant->email, $subject, $htmlContent);
-        Log::info('Email sent with document name: ' . $safeDocumentName);
-    } catch (\Exception $e) {
-        Log::error('Failed to send email: ' . $e->getMessage());
+    $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$application->id}";
+    $subject = "Clarification Needed: {$safeDocumentName} - Application #{$application->application_number}";
+    $hubDispatched = $this->dispatchToHub(
+        recipients: $applicant,
+        title: "Clarification Needed: {$safeDocumentName}",
+        message: "Staff left a remark on {$safeDocumentName} for application #{$application->application_number}: {$remark}",
+        type: 'konstrukto_ownership_remark',
+        actionData: [
+            'application_id' => $application->id,
+            'document_key' => $documentKey,
+            'target_route' => "/applicant/application-details/{$application->id}",
+        ],
+        sendEmail: true,
+        emailSubject: $subject,
+        emailActionUrl: $appUrl,
+    );
+
+    if (! $hubDispatched) {
+        // Send email with the correct document name
+        try {
+            $htmlContent = $this->getOwnershipDocumentRemarkEmailContent($application, $staff, $documentKey, $safeDocumentName, $remark);
+            $this->gmailService->sendEmail($applicant->email, $subject, $htmlContent);
+            Log::info('Email sent with document name: ' . $safeDocumentName);
+        } catch (\Exception $e) {
+            Log::error('Failed to send email: ' . $e->getMessage());
+        }
     }
 }
 /**
@@ -1529,7 +1708,7 @@ public function notifyOwnershipDocumentRemark(ApplicationDocument $application, 
  */
 private function getOwnershipDocumentRemarkEmailContent(ApplicationDocument $application, User $staff, $documentKey, $documentName, $remark)
 {
-    $appUrl = env('APP_URL') . "/applicant/application-details/{$application->id}";
+    $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$application->id}";
     $applicant = $application->user;
     $greeting = "Dear " . ($applicant->first_name ?? 'Valued User') . ",";
     $formattedNumber = $application->application_number;

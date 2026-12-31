@@ -9,6 +9,7 @@ use App\Notifications\NewAnnouncementNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -51,13 +52,16 @@ class AnnouncementController extends Controller
                 ]);
             }
             
-            $formattedAnnouncements = $announcements->map(function ($announcement) {
+            $hasAudienceColumn = Schema::hasColumn('announcements', 'audience');
+
+            $formattedAnnouncements = $announcements->map(function ($announcement) use ($hasAudienceColumn) {
                 /** @var \App\Models\Announcement $announcement */
                 return [
                     'id' => $announcement->id,
                     'title' => $announcement->title,
                     'content' => (string) $announcement->content,
                     'color' => $announcement->color,
+                    'audience' => $hasAudienceColumn ? ($announcement->audience ?? 'all') : 'all',
                     'color_class' => $this->getColorClass($announcement->color),
                     'icon' => $this->getIconForColor($announcement->color),
                     'created_at' => $announcement->created_at,
@@ -83,7 +87,57 @@ class AnnouncementController extends Controller
     }
 
     /**
-     * Create new announcement and notify all users
+     * Get active announcements visible to the authenticated user's role
+     */
+    public function feed(Request $request): \Illuminate\Http\JsonResponse
+    {
+        try {
+            if (!Auth::check()) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            if (!Schema::hasTable('announcements')) {
+                return response()->json(['success' => true, 'announcements' => []]);
+            }
+
+            $user = Auth::user();
+            $limit = (int) $request->get('limit', 5);
+            $hasAudienceColumn = Schema::hasColumn('announcements', 'audience');
+
+            $query = Announcement::with('creator')
+                ->active()
+                ->orderBy('created_at', 'desc');
+
+            if ($hasAudienceColumn && in_array($user->role, ['staff', 'applicant'], true)) {
+                $query->whereIn('audience', ['all', $user->role]);
+            }
+
+            $announcements = $query->limit($limit)->get()->map(function ($announcement) use ($hasAudienceColumn) {
+                return [
+                    'id' => $announcement->id,
+                    'title' => $announcement->title,
+                    'content' => (string) $announcement->content,
+                    'color' => $announcement->color,
+                    'audience' => $hasAudienceColumn ? ($announcement->audience ?? 'all') : 'all',
+                    'color_class' => $this->getColorClass($announcement->color),
+                    'icon' => $this->getIconForColor($announcement->color),
+                    'created_by' => $announcement->creator ? $announcement->creator->first_name . ' ' . $announcement->creator->last_name : 'System',
+                    'time_ago' => $announcement->created_at ? $announcement->created_at->diffForHumans() : 'Recently',
+                ];
+            });
+
+            return response()->json([
+                'success' => true,
+                'announcements' => $announcements,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error in announcement feed: ' . $e->getMessage());
+            return response()->json(['success' => false, 'announcements' => []], 500);
+        }
+    }
+
+    /**
+     * Create new announcement and notify targeted users
      */
     public function store(Request $request): \Illuminate\Http\JsonResponse
     {
@@ -104,6 +158,8 @@ class AnnouncementController extends Controller
                 'title' => 'required|string|max:255',
                 'content' => 'required|string',
                 'color' => 'required|in:blue,green,yellow,red',
+                'audience' => 'nullable|in:all,staff,applicant',
+                'notify_users' => 'nullable|boolean',
             ]);
 
             if ($validator->fails()) {
@@ -119,30 +175,42 @@ class AnnouncementController extends Controller
             
             Log::info('Creating announcement', ['creator_id' => $creator->id, 'creator_email' => $creator->email]);
             
-            // Create announcement
-            /** @var Announcement $announcement */
-            $announcement = Announcement::create([
+            $audience = $request->input('audience', 'all');
+            $hasAudienceColumn = Schema::hasColumn('announcements', 'audience');
+
+            $attributes = [
                 'title' => $request->title,
                 'content' => $request->content,
                 'color' => $request->color,
                 'created_by' => $creator->id,
                 'published_at' => now(),
                 'is_active' => true,
-            ]);
+            ];
+            if ($hasAudienceColumn) {
+                $attributes['audience'] = $audience;
+            }
 
-            Log::info('Announcement created', ['announcement_id' => $announcement->id]);
+            /** @var Announcement $announcement */
+            $announcement = Announcement::create($attributes);
 
-            // Send database notifications to all staff and applicants
-            $this->sendAnnouncementNotifications($announcement, $creator);
+            Log::info('Announcement created', ['announcement_id' => $announcement->id, 'audience' => $audience]);
+
+            $notifyUsers = $request->boolean('notify_users', true);
+            if ($notifyUsers) {
+                $this->sendAnnouncementNotifications($announcement, $creator, $audience);
+            }
 
             return response()->json([
                 'success' => true,
-                'message' => 'Announcement created successfully and notifications sent!',
+                'message' => $notifyUsers
+                    ? 'Announcement created successfully and notifications sent!'
+                    : 'Announcement created successfully!',
                 'announcement' => [
                     'id' => $announcement->id,
                     'title' => $announcement->title,
                     'content' => (string) $announcement->content,
                     'color' => $announcement->color,
+                    'audience' => $audience,
                     'time_ago' => $announcement->created_at->diffForHumans(),
                 ]
             ]);
@@ -160,19 +228,20 @@ class AnnouncementController extends Controller
     }
 
     /**
- * Send database notifications to all staff and applicants
- */
-private function sendAnnouncementNotifications($announcement, $creator): void
-{
-    try {
-        Log::info('========== START SEND ANNOUNCEMENT NOTIFICATIONS ==========');
-        Log::info('Announcement ID: ' . $announcement->id);
-        Log::info('Creator ID: ' . $creator->id);
-        
-        // Get all staff and applicants (excluding the creator)
-        $users = User::whereIn('role', ['staff', 'applicant'])
-            ->where('id', '!=', $creator->id)
-            ->get();
+     * Send database notifications to targeted staff and/or applicants
+     */
+    private function sendAnnouncementNotifications($announcement, $creator, string $audience = 'all'): void
+    {
+        try {
+            $roles = match ($audience) {
+                'staff' => ['staff'],
+                'applicant' => ['applicant'],
+                default => ['staff', 'applicant'],
+            };
+
+            $users = User::whereIn('role', $roles)
+                ->where('id', '!=', $creator->id)
+                ->get();
         
         Log::info('Found ' . $users->count() . ' users to notify');
         
@@ -316,6 +385,7 @@ private function sendAnnouncementNotifications($announcement, $creator): void
                 'title' => 'required|string|max:255',
                 'content' => 'required|string',
                 'color' => 'required|in:blue,green,yellow,red',
+                'audience' => 'nullable|in:all,staff,applicant',
                 'is_active' => 'boolean',
             ]);
 
@@ -328,13 +398,18 @@ private function sendAnnouncementNotifications($announcement, $creator): void
 
             /** @var Announcement $announcement */
             $announcement = Announcement::findOrFail($id);
-            
-            $announcement->update([
+
+            $updateData = [
                 'title' => $request->title,
                 'content' => $request->content,
                 'color' => $request->color,
                 'is_active' => $request->boolean('is_active', $announcement->is_active),
-            ]);
+            ];
+            if (Schema::hasColumn('announcements', 'audience') && $request->filled('audience')) {
+                $updateData['audience'] = $request->input('audience');
+            }
+
+            $announcement->update($updateData);
 
             return response()->json([
                 'success' => true,

@@ -24,21 +24,6 @@ trait LogActivity
     }
 
     /**
-     * Log login attempt (successful or failed)
-     */
-    public function logLoginAttempt($username, $success, $reason = null)
-    {
-        return \App\Models\LoginAttempt::create([
-            'user_id' => $success ? $this->id : null,
-            'username_attempted' => $username,
-            'ip_address' => Request::ip(),
-            'user_agent' => Request::userAgent(),
-            'was_successful' => $success,
-            'failure_reason' => $reason,
-        ]);
-    }
-
-    /**
      * Start user session
      */
     public function startSession($sessionId)

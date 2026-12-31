@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\NewMessage;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class ConversationController extends Controller
 {
@@ -85,6 +87,16 @@ class ConversationController extends Controller
         ]);
 
         $message->load('user');
+
+        try {
+            broadcast(new NewMessage($message))->toOthers();
+        } catch (\Throwable $e) {
+            Log::warning('Failed to broadcast NewMessage event', [
+                'message_id' => $message->id,
+                'conversation_id' => $conversation->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
 
         return response()->json([
             'message' => $message,

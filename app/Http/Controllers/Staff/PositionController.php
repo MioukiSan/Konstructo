@@ -4,6 +4,7 @@
 namespace App\Http\Controllers\Staff;
 
 use App\Http\Controllers\Controller;
+use App\Services\HubKonstruktoAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -14,7 +15,7 @@ class PositionController extends Controller
     public function update(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'position' => 'required|in:engineer,architect,BFP,bfp,cpdo,administrative_aide,treasurer,assessor,mayor'
+            'position' => 'required|in:engineer,architect,BFP,bfp,cpdo,administrative_aide,treasurer,assessor,mayor,monitoring'
         ]);
 
         if ($validator->fails()) {
@@ -27,10 +28,32 @@ class PositionController extends Controller
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
+        $position = HubKonstruktoAccess::normalizePosition((string) $request->position);
+
+        $hubRoles = array_map('strval', (array) $request->session()->get('hub_roles', []));
+        $isSuperAdmin = in_array('hub_superadmin', $hubRoles, true);
+        if (! $isSuperAdmin) {
+            $rawDepartments = $request->session()->get('hub_departments');
+            if (! is_array($rawDepartments)) {
+                $singleDept = strtoupper(trim((string) $request->session()->get('hub_department', '')));
+                $rawDepartments = $singleDept !== '' ? [$singleDept] : [];
+            }
+
+            $allowedPositions = HubKonstruktoAccess::allowedPositionsForDepartments(
+                array_map('strval', $rawDepartments)
+            );
+
+            if (! in_array($position, $allowedPositions, true)) {
+                return response()->json([
+                    'error' => 'This position must be assigned via Ligao Hub department role.',
+                ], 403);
+            }
+        }
+
         // Update or create profile with position
-        $profile = $user->userProfile()->updateOrCreate(
+        $profile = $user->profile()->updateOrCreate(
             ['user_id' => $user->id],
-            ['position' => $request->position]
+            ['position' => $position]
         );
 
         // Log the position update
@@ -39,7 +62,7 @@ class PositionController extends Controller
             'action' => 'position_update',
             'description' => 'Staff updated their position',
             'metadata' => json_encode([
-                'position' => $request->position,
+                'position' => $position,
                 'ip_address' => $request->ip()
             ]),
             'ip_address' => $request->ip(),
@@ -50,7 +73,7 @@ class PositionController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Position updated successfully',
-            'position' => $request->position
+            'position' => $position
         ]);
     }
 
@@ -76,9 +99,9 @@ class PositionController extends Controller
                 ]);
             }
 
-            // Load the userProfile relationship
-            $user->load('userProfile');
-            $profile = $user->userProfile;
+            // Load the profile relationship
+            $user->load('profile');
+            $profile = $user->profile;
             
             $position = $profile ? $profile->position : null;
 
@@ -123,8 +146,8 @@ class PositionController extends Controller
                 ], 401);
             }
             
-            $user->load('userProfile');
-            $position = $user->userProfile ? $user->userProfile->position : null;
+            $user->load('profile');
+            $position = $user->profile ? $user->profile->position : null;
             
             return response()->json([
                 'success' => true,

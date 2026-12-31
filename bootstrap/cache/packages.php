@@ -1,23 +1,13 @@
 <?php return array (
-  'laravel/ai' => 
+  'laravel/octane' => 
   array (
-    'providers' => 
+    'aliases' => 
     array (
-      0 => 'Laravel\\Ai\\AiServiceProvider',
+      'Octane' => 'Laravel\\Octane\\Facades\\Octane',
     ),
-  ),
-  'laravel/breeze' => 
-  array (
     'providers' => 
     array (
-      0 => 'Laravel\\Breeze\\BreezeServiceProvider',
-    ),
-  ),
-  'laravel/legacy-factories' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Illuminate\\Database\\Eloquent\\LegacyFactoryServiceProvider',
+      0 => 'Laravel\\Octane\\OctaneServiceProvider',
     ),
   ),
   'laravel/pail' => 
@@ -25,6 +15,14 @@
     'providers' => 
     array (
       0 => 'Laravel\\Pail\\PailServiceProvider',
+    ),
+  ),
+  'laravel/reverb' => 
+  array (
+    'providers' => 
+    array (
+      0 => 'Laravel\\Reverb\\ApplicationManagerServiceProvider',
+      1 => 'Laravel\\Reverb\\ReverbServiceProvider',
     ),
   ),
   'laravel/sail' => 
@@ -41,29 +39,11 @@
       0 => 'Laravel\\Sanctum\\SanctumServiceProvider',
     ),
   ),
-  'laravel/socialite' => 
-  array (
-    'aliases' => 
-    array (
-      'Socialite' => 'Laravel\\Socialite\\Facades\\Socialite',
-    ),
-    'providers' => 
-    array (
-      0 => 'Laravel\\Socialite\\SocialiteServiceProvider',
-    ),
-  ),
   'laravel/tinker' => 
   array (
     'providers' => 
     array (
       0 => 'Laravel\\Tinker\\TinkerServiceProvider',
-    ),
-  ),
-  'leonardolima/laravel-security-check' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'LaravelSecurityCheck\\LaravelSecurityCheckServiceProvider',
     ),
   ),
   'nesbot/carbon' => 
@@ -85,38 +65,6 @@
     'providers' => 
     array (
       0 => 'Termwind\\Laravel\\TermwindServiceProvider',
-    ),
-  ),
-  'prism-php/prism' => 
-  array (
-    'aliases' => 
-    array (
-      'PrismServer' => 'Prism\\Prism\\Facades\\PrismServer',
-    ),
-    'providers' => 
-    array (
-      0 => 'Prism\\Prism\\PrismServiceProvider',
-    ),
-  ),
-  'spatie/laravel-cookie-consent' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Spatie\\CookieConsent\\CookieConsentServiceProvider',
-    ),
-  ),
-  'spatie/laravel-csp' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Spatie\\Csp\\CspServiceProvider',
-    ),
-  ),
-  'spatie/laravel-permission' => 
-  array (
-    'providers' => 
-    array (
-      0 => 'Spatie\\Permission\\PermissionServiceProvider',
     ),
   ),
 );

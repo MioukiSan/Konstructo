@@ -1,6 +1,5 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
-import vue from '@vitejs/plugin-vue';
 
 export default defineConfig({
     plugins: [
@@ -11,14 +10,6 @@ export default defineConfig({
             ],
             refresh: true,
         }),
-        vue({
-            template: {
-                transformAssetUrls: {
-                    base: null,
-                    includeAbsolute: false,
-                },
-            },
-        }),
     ],
     // Add this for Windows compatibility
     server: {
@@ -26,8 +17,6 @@ export default defineConfig({
             usePolling: true,
             interval: 100,
         },
-        hmr: {
-            host: 'localhost',
-        },
+        hmr: process.env.VITE_HMR_HOST ? { host: process.env.VITE_HMR_HOST } : undefined,
     },
 });

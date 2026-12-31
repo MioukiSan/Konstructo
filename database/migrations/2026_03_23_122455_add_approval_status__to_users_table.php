@@ -14,7 +14,7 @@ class AddApprovalStatusToUsersTable extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->enum('approval_status', ['pending', 'approved', 'rejected'])
-                  ->default('pending')
+                  ->default('approved')
                   ->after('email_verified_at');
             $table->text('rejection_reason')->nullable()->after('approval_status');
             $table->timestamp('approved_at')->nullable()->after('rejection_reason');

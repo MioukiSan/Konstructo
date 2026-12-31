@@ -39,6 +39,7 @@ class Announcement extends Model
         'title',
         'content',
         'color',
+        'audience',
         'created_by',
         'is_active',
         'published_at',

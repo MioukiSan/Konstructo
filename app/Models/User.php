@@ -10,6 +10,7 @@ use App\Traits\LogActivity;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
@@ -39,7 +40,6 @@ use Laravel\Sanctum\HasApiTokens;
  * 
  * @property-read \App\Models\UserProfile $profile
  * @property-read \Illuminate\Database\Eloquent\Collection|ActivityLog[] $activityLogs
- * @property-read \Illuminate\Database\Eloquent\Collection|LoginAttempt[] $loginAttempts
  * @property-read \Illuminate\Database\Eloquent\Collection|UserSession[] $sessions
  * @property-read ActivityLog|null $latestActivity
  * @property-read \Illuminate\Database\Eloquent\Collection|ApplicationDocument[] $applicationDocuments
@@ -72,6 +72,9 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $fillable = [
+        'hub_user_id',
+        'hub_roles',
+        'migration_verified_at',
         'first_name',
         'last_name',
         'middle_name',
@@ -108,6 +111,8 @@ class User extends Authenticatable
      * @var array<string, string>
      */
     protected $casts = [
+        'hub_roles' => 'array',
+        'migration_verified_at' => 'datetime',
         'email_verified_at' => 'datetime',
         'approved_at' => 'datetime',
         'password' => 'hashed',
@@ -136,30 +141,17 @@ class User extends Authenticatable
     {
         return $this->hasOne(UserProfile::class);
     }
-    // app/Models/User.php
-public function logLoginAttempt($username, $success)
-{
-    // Implement or leave empty if not needed
-}
-// Add to User model
-public function paymentProofs()
-{
-    return $this->hasMany(PaymentProof::class, 'user_id');
-}
+
+    public function paymentProofs()
+    {
+        return $this->hasMany(PaymentProof::class, 'user_id');
+    }
     /**
      * Get the activity logs for the user.
      */
     public function activityLogs(): HasMany
     {
         return $this->hasMany(ActivityLog::class, 'user_id');
-    }
-
-    /**
-     * Get the login attempts for the user.
-     */
-    public function loginAttempts(): HasMany
-    {
-        return $this->hasMany(LoginAttempt::class, 'user_id');
     }
 
     /**
@@ -271,17 +263,11 @@ public function paymentProofs()
     }
 
     /**
-     * Check if user can login (email verified AND approved for applicants, always true for admin/staff)
+     * Check if user can login (Hub is source of truth for identity).
      */
     public function canLogin(): bool
     {
-        // Admin and staff can always login if email is verified
-        if ($this->isAdmin() || $this->isStaff()) {
-            return !is_null($this->email_verified_at);
-        }
-        
-        // Applicants need email verified AND approval status approved
-        return !is_null($this->email_verified_at) && $this->isApproved();
+        return ! $this->isRejected();
     }
 
     /**
@@ -592,8 +578,19 @@ public function paymentProofs()
      */
     public function getAvatarUrlAttribute(): string
     {
-        if ($this->avatar && file_exists(public_path('storage/' . $this->avatar))) {
-            return asset('storage/' . $this->avatar) . '?v=' . time();
+        if ($this->avatar) {
+            if (str_starts_with($this->avatar, 'http://') || str_starts_with($this->avatar, 'https://')) {
+                return $this->avatar;
+            }
+
+            try {
+                $disk = (string) config('filesystems.uploads_disk', 'public');
+                if (Storage::disk($disk)->exists($this->avatar)) {
+                    return Storage::disk($disk)->url($this->avatar);
+                }
+            } catch (\Throwable $e) {
+                // Fall through to default avatar URL if storage is unavailable
+            }
         }
         
         // Return a default avatar URL with user's name

@@ -74,11 +74,6 @@
                     <h2 class="font-semibold text-gray-800 text-lg" id="chat-name">Select a conversation</h2>
                     <p class="text-xs" id="chat-status">Online</p>
                 </div>
-                <button onclick="showConversationInfo()" class="text-gray-500 hover:text-[#155386] transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </button>
             </div>
 
             <!-- Messages Container (Hidden initially) -->
@@ -179,11 +174,6 @@
                     <h2 class="font-semibold text-gray-800" id="mobile-chat-name">Select a conversation</h2>
                     <p class="text-xs" id="mobile-chat-status">Online</p>
                 </div>
-                <button onclick="showConversationInfo()" class="text-gray-500 hover:text-[#155386] transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </button>
             </div>
 
             <!-- Messages Container -->
@@ -241,56 +231,111 @@
     'use strict';
     
     let currentConversation = null;
+    let subscribedConversationId = null;
     let echo = null;
     let currentUserId = {{ auth()->id() }};
     let allUsers = [];
     let pusherChannel = null;
+    let userChannel = null;
     let pollingInterval = null;
-    let lastMessageCount = 0;
+    let lastMessageId = 0;
+    let renderedMessageIds = new Set();
     
-    // Initialize Echo and Pusher for real-time
+    // Initialize Echo and Pusher for real-time with automatic polling fallback
     function initializeEcho() {
         if (typeof window.Echo !== 'undefined') {
             echo = window.Echo;
             console.log('Echo initialized for real-time updates');
+
+            const connection = echo.connector?.pusher?.connection;
+            if (connection) {
+                if (connection.state === 'connected') {
+                    stopPolling();
+                } else {
+                    setupPolling();
+                }
+
+                connection.bind('connected', () => {
+                    stopPolling();
+                });
+
+                ['disconnected', 'unavailable', 'failed', 'error'].forEach((eventName) => {
+                    connection.bind(eventName, () => {
+                        setupPolling();
+                    });
+                });
+            }
+
+            userChannel = echo.private(`chat.user.${currentUserId}`)
+                .listen('NewMessage', (e) => {
+                    fetchConversations();
+                    if (String(e.conversation_id) !== String(currentConversation) && e.user_id !== currentUserId) {
+                        playNotificationSound();
+                    }
+                });
         } else {
             console.warn('Echo not available. Real-time features disabled.');
             setupPolling();
         }
     }
     
-    // Fallback polling for real-time if Pusher not configured
+    // Fallback polling for real-time when WebSocket is unavailable or disconnected
     function setupPolling() {
-        if (pollingInterval) clearInterval(pollingInterval);
+        if (pollingInterval) return;
         pollingInterval = setInterval(() => {
             if (currentConversation) {
                 checkForNewMessages(currentConversation);
             }
         }, 3000);
     }
+
+    function stopPolling() {
+        if (pollingInterval) {
+            clearInterval(pollingInterval);
+            pollingInterval = null;
+        }
+    }
+
+    function appendIncomingMessage(msg) {
+        const msgId = Number(msg.id);
+        if (msgId && renderedMessageIds.has(msgId)) {
+            return;
+        }
+        if (msgId) {
+            renderedMessageIds.add(msgId);
+            lastMessageId = Math.max(lastMessageId, msgId);
+        }
+
+        const timeString = formatTime(msg.created_at);
+        addMessageToChat(msg.content, 'received', timeString, 'desktop');
+        addMessageToChat(msg.content, 'received', timeString, 'mobile');
+        fetchConversations();
+        playNotificationSound();
+    }
     
     async function checkForNewMessages(conversationId) {
         try {
-            const response = await fetch(`/conversations/${conversationId}`, {
+            const response = await fetch(`/conversations/${conversationId}/messages`, {
                 headers: {
                     'Accept': 'application/json',
                     'X-Requested-With': 'XMLHttpRequest'
                 }
             });
             if (response.ok) {
-                const conversation = await response.json();
-                const messages = conversation.messages || [];
-                if (messages.length > lastMessageCount) {
-                    const newMessages = messages.slice(lastMessageCount);
+                const messages = await response.json();
+                if (Array.isArray(messages)) {
+                    const newMessages = messages.filter(
+                        msg => Number(msg.id) > lastMessageId && !renderedMessageIds.has(Number(msg.id))
+                    );
                     newMessages.forEach(msg => {
+                        const msgId = Number(msg.id);
                         if (msg.user_id !== currentUserId) {
-                            const timeString = formatTime(msg.created_at);
-                            addMessageToChat(msg.content, 'received', timeString, 'desktop');
-                            addMessageToChat(msg.content, 'received', timeString, 'mobile');
-                            playNotificationSound();
+                            appendIncomingMessage(msg);
+                        } else if (msgId) {
+                            renderedMessageIds.add(msgId);
+                            lastMessageId = Math.max(lastMessageId, msgId);
                         }
                     });
-                    lastMessageCount = messages.length;
                 }
             }
         } catch (error) {
@@ -538,7 +583,6 @@
             
             if (response.ok) {
                 const conversation = await response.json();
-                lastMessageCount = (conversation.messages || []).length;
                 return conversation.messages || [];
             }
         } catch (error) {
@@ -579,8 +623,16 @@
         if (container) container.innerHTML = '';
         if (mobileContainer) mobileContainer.innerHTML = '';
         
+        renderedMessageIds = new Set();
+        lastMessageId = 0;
+
         if (messages && messages.length > 0) {
             messages.forEach(msg => {
+                const msgId = Number(msg.id);
+                if (msgId) {
+                    renderedMessageIds.add(msgId);
+                    lastMessageId = Math.max(lastMessageId, msgId);
+                }
                 addMessageToChat(msg.content, msg.user_id === currentUserId ? 'sent' : 'received', 
                                formatTime(msg.created_at), 'desktop');
                 addMessageToChat(msg.content, msg.user_id === currentUserId ? 'sent' : 'received', 
@@ -604,20 +656,30 @@
     
     async function sendMessageToAPI(content, conversationId) {
         try {
+            const headers = {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                'X-Requested-With': 'XMLHttpRequest'
+            };
+            const socketId = (echo && typeof echo.socketId === 'function') ? echo.socketId() : null;
+            if (socketId) {
+                headers['X-Socket-ID'] = socketId;
+            }
+
             const response = await fetch(`/conversations/${conversationId}/messages`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
+                headers,
                 body: JSON.stringify({ content })
             });
             
             if (response.ok) {
                 const message = await response.json();
-                lastMessageCount++;
+                const msgId = Number(message.id);
+                if (msgId) {
+                    renderedMessageIds.add(msgId);
+                    lastMessageId = Math.max(lastMessageId, msgId);
+                }
                 return message;
             } else {
                 console.error('Failed to send message:', response.status);
@@ -709,17 +771,17 @@
     
     function subscribeToConversation(conversationId) {
         if (echo) {
-            if (pusherChannel) {
-                echo.leave(`conversation.${currentConversation}`);
+            if (subscribedConversationId && String(subscribedConversationId) !== String(conversationId)) {
+                echo.leave(`conversation.${subscribedConversationId}`);
             }
+            if (String(subscribedConversationId) === String(conversationId)) {
+                return;
+            }
+            subscribedConversationId = conversationId;
             pusherChannel = echo.private(`conversation.${conversationId}`)
                 .listen('NewMessage', (e) => {
                     if (e.user_id !== currentUserId) {
-                        const timeString = formatTime(e.created_at);
-                        addMessageToChat(e.content, 'received', timeString, 'desktop');
-                        addMessageToChat(e.content, 'received', timeString, 'mobile');
-                        fetchConversations();
-                        playNotificationSound();
+                        appendIncomingMessage(e);
                     }
                 });
             console.log(`Subscribed to conversation ${conversationId} for real-time updates`);
@@ -839,10 +901,7 @@
         showNewConversationModal: showNewConversationModal,
         closeNewConversationModal: closeNewConversationModal,
         startConversationWithUser: startConversationWithUser,
-        fetchConversations: fetchConversations,
-        showConversationInfo: function() {
-            alert('Conversation details coming soon');
-        }
+        fetchConversations: fetchConversations
     };
     
     // Also attach individual functions for onclick handlers (keeping compatibility)
@@ -853,9 +912,6 @@
     window.closeNewConversationModal = closeNewConversationModal;
     window.startConversationWithUser = startConversationWithUser;
     window.fetchConversations = fetchConversations;
-    window.showConversationInfo = function() {
-        alert('Conversation details coming soon');
-    };
 })();
 </script>
 

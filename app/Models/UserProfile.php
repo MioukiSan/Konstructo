@@ -163,7 +163,7 @@ class UserProfile extends Model
      */
     public function isBFP(): bool
     {
-        return $this->position === 'BFP';
+        return strtolower((string) $this->position) === 'bfp';
     }
 
     /**

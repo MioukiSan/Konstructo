@@ -28,9 +28,6 @@
             <button onclick="switchTab('getting-started')" class="tab-btn px-1 py-2 text-sm font-medium border-b-2 border-transparent hover:border-[#155386] transition active whitespace-nowrap" data-tab="getting-started">
                 Getting Started
             </button>
-            <button onclick="switchTab('registration')" class="tab-btn px-1 py-2 text-sm font-medium border-b-2 border-transparent hover:border-[#155386] transition whitespace-nowrap" data-tab="registration">
-    Account Registration
-</button>
             <button onclick="switchTab('dashboard')" class="tab-btn px-1 py-2 text-sm font-medium border-b-2 border-transparent hover:border-[#155386] transition whitespace-nowrap" data-tab="dashboard">
                 Dashboard Guide
             </button>
@@ -96,7 +93,7 @@
                         You are an <strong class="text-[#155386]">Assessor</strong>. You can verify Tax Declaration documents.
                     @elseif($position === 'treasurer')
                         You are a <strong class="text-[#155386]">Treasurer</strong>. You can verify Current Tax Receipts and manage payment orders.
-                    @elseif($position === 'bfp')
+                    @elseif(strtolower((string) $position) === 'bfp')
                         You are a <strong class="text-[#155386]">BFP Staff</strong>. You can upload FSEC documents and add fire safety comments.
                     @elseif($position === 'mayor')
                         You are a <strong class="text-[#155386]">Mayor's Office Staff</strong>. You can view applications and view CPDO ratings.
@@ -410,251 +407,6 @@
     </div>
 </div>
 
-<!-- ACCOUNT REGISTRATION TAB -->
-<div id="registration" class="tab-content hidden">
-    <div class="bg-white rounded-xl shadow-sm p-6">
-        <div class="flex items-center justify-between mb-6">
-            <div>
-                <h2 class="text-2xl font-bold text-gray-800">Account Registration</h2>
-                <p class="text-gray-600 mt-1">Step-by-step guide to creating your Konstructo account</p>
-            </div>
-            <div class="hidden md:block">
-                <span class="text-xs bg-purple-100 text-purple-800 px-3 py-1 rounded-full">New User Guide</span>
-            </div>
-        </div>
-
-        <p class="text-gray-700 mb-8">Follow these steps to register for a new account and start applying for building permits online.</p>
-
-        <!-- Registration Process Flow -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-            <div class="text-center">
-                <div class="w-12 h-12 rounded-full bg-[#155386] text-white flex items-center justify-center text-xl font-bold mx-auto mb-2">1</div>
-                <p class="font-medium text-gray-800">Fill Out Form</p>
-                <p class="text-xs text-gray-500">Personal & Account Info</p>
-            </div>
-            <div class="text-center">
-                <div class="w-12 h-12 rounded-full bg-[#40798C] text-white flex items-center justify-center text-xl font-bold mx-auto mb-2">2</div>
-                <p class="font-medium text-gray-800">Verify Email</p>
-                <p class="text-xs text-gray-500">Enter 6-digit code</p>
-            </div>
-            <div class="text-center">
-                <div class="w-12 h-12 rounded-full bg-teal-600 text-white flex items-center justify-center text-xl font-bold mx-auto mb-2">3</div>
-                <p class="font-medium text-gray-800">Admin Approval</p>
-                <p class="text-xs text-gray-500">1-2 business days</p>
-            </div>
-            <div class="text-center">
-                <div class="w-12 h-12 rounded-full bg-green-600 text-white flex items-center justify-center text-xl font-bold mx-auto mb-2">4</div>
-                <p class="font-medium text-gray-800">Login & Apply</p>
-                <p class="text-xs text-gray-500">Start applications</p>
-            </div>
-        </div>
-
-        <!-- Step 1: Registration Form -->
-        <div class="bg-gradient-to-r from-gray-50 to-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition mb-6">
-            <div class="border-b border-gray-200 bg-white px-6 py-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-full bg-[#155386] text-white flex items-center justify-center font-bold text-sm shadow-sm">1</div>
-                    <h3 class="font-semibold text-lg text-gray-800">Registration Form (3 Steps)</h3>
-                </div>
-            </div>
-            <div class="p-6">
-                <p class="text-gray-700 mb-4">The registration process is divided into three easy steps:</p>
-
-                <!-- Step 1.1: Personal Info -->
-                <div class="mb-6">
-                    <div class="flex items-center gap-2 mb-3">
-                        <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold">A</div>
-                        <h4 class="font-medium text-gray-800">Step 1: Personal Information</h4>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 ml-8">
-                        <div class="bg-gray-50 rounded-lg p-3">
-                            <p class="text-xs text-gray-500 mb-1">Required Fields</p>
-                            <ul class="text-sm text-gray-700 space-y-1">
-                                <li>• First Name & Last Name</li>
-                                <li>• Middle Name (Optional)</li>
-                                <li>• Suffix (Jr., Sr., II, etc.)</li>
-                                <li>• Phone Number (must start with 09, 11 digits)</li>
-                                <li>• Zip Code & Address</li>
-                            </ul>
-                        </div>
-                        <div class="bg-blue-50 rounded-lg p-3">
-                            <p class="text-xs text-blue-600 mb-1">💡 Tip</p>
-                            <p class="text-sm text-gray-700">Enter your legal name as it appears on government IDs. This will be used for verification purposes.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Step 1.2: Account Details -->
-                <div class="mb-6">
-                    <div class="flex items-center gap-2 mb-3">
-                        <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold">B</div>
-                        <h4 class="font-medium text-gray-800">Step 2: Account Details</h4>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 ml-8">
-                        <div class="bg-gray-50 rounded-lg p-3">
-                            <p class="text-xs text-gray-500 mb-1">Required Fields</p>
-                            <ul class="text-sm text-gray-700 space-y-1">
-                                <li>• Email Address (valid format)</li>
-                                <li>• Username (letters, numbers, _, - only)</li>
-                                <li>• Password (8-16 characters, uppercase, number, special char)</li>
-                                <li>• Confirm Password</li>
-                            </ul>
-                        </div>
-                        <div class="bg-yellow-50 rounded-lg p-3">
-                            <p class="text-xs text-yellow-600 mb-1">⚠️ Password Requirements</p>
-                            <ul class="text-sm text-gray-700 space-y-1">
-                                <li>• 8-16 characters long</li>
-                                <li>• At least 1 uppercase letter (A-Z)</li>
-                                <li>• At least 1 number (0-9)</li>
-                                <li>• At least 1 special character (@$!%*?&)</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Step 1.3: Review & Submit -->
-                <div>
-                    <div class="flex items-center gap-2 mb-3">
-                        <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold">C</div>
-                        <h4 class="font-medium text-gray-800">Step 3: Review & Submit</h4>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 ml-8">
-                        <div class="bg-gray-50 rounded-lg p-3">
-                            <p class="text-xs text-gray-500 mb-1">Review Information</p>
-                            <ul class="text-sm text-gray-700 space-y-1">
-                                <li>• Verify personal information summary</li>
-                                <li>• Verify account details (email, username)</li>
-                                <li>• Accept Terms of Service & Privacy Policy</li>
-                                <li>• Click "Create Account" to submit</li>
-                            </ul>
-                        </div>
-                        <div class="bg-green-50 rounded-lg p-3">
-                            <p class="text-xs text-green-600 mb-1">✓ Progress Indicator</p>
-                            <p class="text-sm text-gray-700">The progress bar at the top shows which step you're on. Completed steps turn green with a checkmark icon.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-
-
-        <!-- Step 2: Email Verification -->
-        <div class="bg-gradient-to-r from-gray-50 to-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition mb-6">
-            <div class="border-b border-gray-200 bg-white px-6 py-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-full bg-[#40798C] text-white flex items-center justify-center font-bold text-sm shadow-sm">2</div>
-                    <h3 class="font-semibold text-lg text-gray-800">Email Verification</h3>
-                </div>
-            </div>
-            <div class="p-6">
-                <p class="text-gray-700 mb-4">After submitting the registration form, you will receive a verification email.</p>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-500">
-                        <p class="font-medium text-blue-800 mb-2">How to Verify:</p>
-                        <ol class="text-sm text-gray-700 space-y-2 list-decimal list-inside">
-                            <li>Check your email inbox for "Verify Your Email" message</li>
-                            <li>Enter the 6-digit verification code in the modal</li>
-                            <li>Click "Verify Email" button</li>
-                            <li>Wait for confirmation message</li>
-                        </ol>
-                    </div>
-                    <div class="bg-yellow-50 rounded-lg p-4 border-l-4 border-yellow-500">
-                        <p class="font-medium text-yellow-800 mb-2">Didn't receive the code?</p>
-                        <ul class="text-sm text-gray-700 space-y-2 list-disc list-inside">
-                            <li>Check your spam/junk folder</li>
-                            <li>Click "Resend Code" to receive a new code</li>
-                            <li>Ensure you entered the correct email address</li>
-                        </ul>
-                    </div>
-                </div>
-
-
-            </div>
-        </div>
-
-        <!-- Step 3: Admin Approval -->
-        <div class="bg-gradient-to-r from-gray-50 to-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition mb-6">
-            <div class="border-b border-gray-200 bg-white px-6 py-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">3</div>
-                    <h3 class="font-semibold text-lg text-gray-800">Admin Approval & Account Status</h3>
-                </div>
-            </div>
-            <div class="p-6">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-gray-50 rounded-lg p-4">
-                        <p class="font-medium text-gray-800 mb-2">After Email Verification:</p>
-                        <ul class="text-sm text-gray-700 space-y-2 list-disc list-inside">
-                            <li>You will be redirected to Account Status page</li>
-                            <li>Your account is marked as "Pending Approval"</li>
-                            <li>Admin reviews your registration (1-2 business days)</li>
-                            <li>You will receive email notification when approved</li>
-                        </ul>
-                    </div>
-                    <div class="bg-yellow-50 rounded-lg p-4 border-l-4 border-yellow-500">
-                        <p class="font-medium text-yellow-800 mb-2">Status Messages You May See:</p>
-                        <ul class="text-sm text-gray-700 space-y-2">
-                            <li><span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-yellow-500"></span> <strong>Pending Approval</strong> - Account waiting for admin review</span></li>
-                            <li><span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-green-500"></span> <strong>Approved</strong> - Account ready to use, can login</span></li>
-                            <li><span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-500"></span> <strong>Rejected</strong> - Registration denied (reason provided)</span></li>
-                        </ul>
-                    </div>
-                </div>
-
-
-            </div>
-        </div>
-
-        <!-- Step 4: Login -->
-        <div class="bg-gradient-to-r from-gray-50 to-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition">
-            <div class="border-b border-gray-200 bg-white px-6 py-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">4</div>
-                    <h3 class="font-semibold text-lg text-gray-800">Logging In</h3>
-                </div>
-            </div>
-            <div class="p-6">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <p class="font-medium text-gray-800 mb-2">Login Credentials:</p>
-                        <ul class="text-sm text-gray-700 space-y-2 list-disc list-inside">
-                            <li>Use either Email OR Username</li>
-                            <li>Enter your password</li>
-                            <li>Check "Remember me" for convenience</li>
-                            <li>Click Login button</li>
-                        </ul>
-                    </div>
-                    <div class="bg-blue-50 rounded-lg p-3">
-                        <p class="font-medium text-blue-800 mb-2">Forgot Password?</p>
-                        <p class="text-sm text-gray-700">Click "Forgot Password" on the login page to reset your password. You will receive a password reset link via email.</p>
-                    </div>
-                </div>
-
-
-            </div>
-        </div>
-
-        <!-- Important Notes -->
-        <div class="mt-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-lg">
-            <div class="flex items-start gap-3">
-                <svg class="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-                <div>
-                    <p class="font-semibold text-red-800 mb-1">Important Notes:</p>
-                    <ul class="text-sm text-red-700 space-y-1 list-disc list-inside">
-                        <li>Registration is free and required to apply for building permits</li>
-                        <li>Each user must have a unique email address</li>
-                        <li>Inactive accounts may be deactivated after prolonged inactivity</li>
-                        <li>For registration issues, contact support@konstructo.com</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
 <!-- DASHBOARD TAB -->
 <div id="dashboard" class="tab-content hidden">
     <div class="bg-white rounded-xl shadow-sm p-6">
@@ -2333,7 +2085,6 @@ kbd {
 
     /* Fallback: all elements with id starting with tab names */
     [id="getting-started"],
-    [id="registration"],
     [id="dashboard"],
     [id="applications"],
     [id="staff-tasks"],

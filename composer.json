@@ -6,33 +6,28 @@
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
-        "php": "^8.2",
+        "php": "^8.3",
         "doctrine/dbal": "^4.4",
         "google/apiclient": "^2.19",
-        "laravel/ai": "@beta",
-        "laravel/framework": "^12.0",
-        "laravel/legacy-factories": "^1.4",
+        "laravel/framework": "^13.17",
+        "laravel/octane": "^2.18",
+        "laravel/reverb": "^1.0",
         "laravel/sanctum": "^4.3",
-        "laravel/socialite": "^5.24",
-        "laravel/tinker": "^2.10.1",
+        "laravel/tinker": "^3.0",
+        "league/flysystem-aws-s3-v3": "^3.0",
         "pusher/pusher-php-server": "^7.2",
         "setasign/fpdf": "^1.8",
         "setasign/fpdi": "^2.6",
         "setasign/fpdi-tcpdf": "^2.3",
-        "spatie/laravel-cookie-consent": "^3.4",
-        "spatie/laravel-csp": "^3.23",
-        "spatie/laravel-permission": "^7.2",
         "tecnickcom/tcpdf": "^6.11"
     },
     "require-dev": {
-        "fakerphp/faker": "^1.23",
-        "laravel/breeze": "^2.3",
-        "laravel/pail": "^1.2.2",
-        "laravel/pint": "^1.24",
-        "laravel/sail": "^1.41",
-        "leonardolima/laravel-security-check": "^1.3",
+        "fakerphp/faker": "^1.24",
+        "laravel/pail": "^1.2.5",
+        "laravel/pint": "^1.27",
+        "laravel/sail": "^1.53",
         "mockery/mockery": "^1.6",
-        "nunomaduro/collision": "^8.6",
+        "nunomaduro/collision": "^8.9.3",
         "phpunit/phpunit": "^11.5.3"
     },
     "autoload": {
@@ -58,7 +53,7 @@
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1 --timeout=0\" \"php artisan pail --timeout=0\" \"npm run dev\" --names=server,queue,logs,vite --kill-others"
+            "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74,#86efac\" \"php artisan serve\" \"php artisan queue:listen --tries=1 --timeout=0\" \"php artisan pail --timeout=0\" \"npm run dev\" \"php artisan reverb:start\" --names=server,queue,logs,vite,reverb --kill-others"
         ],
         "test": [
             "@php artisan config:clear --ansi",

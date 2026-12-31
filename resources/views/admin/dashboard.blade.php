@@ -233,67 +233,11 @@
 
     <!-- SECOND ROW -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
-        <!-- User Roles Summary -->
-        <div class="bg-white rounded-xl shadow-sm p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="text-lg font-semibold text-gray-800">User Roles</h2>
-                <a href="/admin/users" class="text-sm text-[#155386] hover:underline font-medium">Manage →</a>
-            </div>
-            
-            <div id="user-roles-container" class="space-y-4">
-                <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded-lg transition">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                            <span class="text-purple-600 font-bold text-lg">A</span>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-gray-800">Admins</p>
-                            <p class="text-xs text-gray-500">System administrators</p>
-                        </div>
-                    </div>
-                    <span id="admin-count" class="text-lg font-bold text-gray-800">0</span>
-                </div>
-                
-                <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded-lg transition">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                            <span class="text-blue-600 font-bold text-lg">S</span>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-gray-800">Staff</p>
-                            <p class="text-xs text-gray-500">Processing documents</p>
-                        </div>
-                    </div>
-                    <span id="staff-count" class="text-lg font-bold text-gray-800">0</span>
-                </div>
-                
-                <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded-lg transition">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
-                            <span class="text-gray-600 font-bold text-lg">A</span>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-gray-800">Applicants</p>
-                            <p class="text-xs text-gray-500">Permit applicants</p>
-                        </div>
-                    </div>
-                    <span id="applicant-count" class="text-lg font-bold text-gray-800">0</span>
-                </div>
-            </div>
-            
-            <div class="mt-4 pt-4 border-t border-gray-100">
-                <div class="flex items-center justify-between text-sm">
-                    <span class="text-gray-500">Total Users</span>
-                    <span id="total-users" class="font-bold text-gray-800">0</span>
-                </div>
-            </div>
-        </div>
-
         <!-- Recent Applications -->
-        <div class="lg:col-span-2 bg-white rounded-xl shadow-sm p-6">
+        <div class="lg:col-span-3 bg-white rounded-xl shadow-sm p-6">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-lg font-semibold text-gray-800">Recent Applications</h2>
-                <a href="/staff/applications" class="text-sm text-[#155386] hover:underline font-medium">View All →</a>
+                <a href="/admin/applications" class="text-sm text-[#155386] hover:underline font-medium">View All →</a>
             </div>
             
             <div class="overflow-x-auto">
@@ -329,7 +273,7 @@
         <div class="bg-white rounded-xl shadow-sm p-6 h-full">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-lg font-semibold text-gray-800">Document Verification Queue</h2>
-                <a href="/admin/verification-queue" class="text-sm text-[#155386] hover:underline font-medium">View All →</a>
+                <a href="/admin/applications?status=pending" class="text-sm text-[#155386] hover:underline font-medium">View All →</a>
             </div>
             
             <div id="verification-queue" class="space-y-4">
@@ -410,7 +354,7 @@
         <div class="bg-white rounded-xl shadow-sm p-6 h-full">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-lg font-semibold text-gray-800">Staff Performance</h2>
-                <a href="/admin/staff" class="text-sm text-[#155386] hover:underline font-medium">View All →</a>
+                <a href="/admin/applications" class="text-sm text-[#155386] hover:underline font-medium">View All →</a>
             </div>
             
             <div id="staff-performance" class="space-y-3">
@@ -466,9 +410,30 @@
             </div>
         </div>
         
-        <button onclick="window.location.href='/admin/announcements'" class="mt-4 w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition text-sm font-medium">
+        <button onclick="openAllAnnouncementsModal()" class="mt-4 w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition text-sm font-medium">
             View All Announcements
         </button>
+    </div>
+</div>
+
+<!-- All Announcements Modal -->
+<div id="all-announcements-modal" class="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full hidden z-50 px-4 py-8">
+    <div class="relative min-h-full flex items-center justify-center">
+        <div class="mx-auto w-full max-w-2xl">
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                <div class="px-6 py-4 bg-gradient-to-r from-[#155386] to-[#40798C] text-white flex justify-between items-center">
+                    <h3 class="text-xl font-bold">All Announcements</h3>
+                    <button onclick="closeAllAnnouncementsModal()" class="text-white hover:text-gray-200 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <div id="all-announcements-list" class="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
+                    <p class="text-center text-gray-500 py-8">Loading...</p>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -503,6 +468,15 @@
                         </div>
                         
                         <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Target Audience</label>
+                            <select id="announcement-audience" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#155386] focus:border-transparent bg-white">
+                                <option value="all">All Users (Staff &amp; Citizens)</option>
+                                <option value="staff">Staff Only</option>
+                                <option value="applicant">Citizens / Applicants Only</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
                             <label class="block text-sm font-medium text-gray-700 mb-2">Color</label>
                             <select id="announcement-color" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#155386] focus:border-transparent bg-white">
                                 <option value="blue">Blue (Info)</option>
@@ -518,11 +492,11 @@
                                     <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                                     </svg>
-                                    <span class="text-sm font-medium text-gray-700">Send notifications to all users</span>
+                                    <span class="text-sm font-medium text-gray-700">Send in-app notifications</span>
                                 </div>
                                 <input type="checkbox" id="notify-users" checked class="h-5 w-5 text-[#155386] border-gray-300 rounded focus:ring-[#155386]">
                             </label>
-                            <p class="text-xs text-gray-500 mt-2">Staff and applicants will receive in-app notifications and emails about this announcement.</p>
+                            <p class="text-xs text-gray-500 mt-2">Targeted staff and/or citizens will receive in-app notifications about this announcement.</p>
                         </div>
                         
                         <div class="flex justify-end gap-3 mt-6">
@@ -542,7 +516,7 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
 <script>
     let donutChart = null;
 
@@ -551,7 +525,6 @@
         loadDashboardData();
         loadTrendData();
         loadRecentApplications();
-        loadUserStats();
         loadStaffPerformance();
         loadAnnouncements();
         setupModals();
@@ -879,22 +852,6 @@
         }
     }
 
-    // Load user statistics
-    async function loadUserStats() {
-        try {
-            const response = await fetch('/admin/users/stats');
-            const data = await response.json();
-            if (data.success) {
-                document.getElementById('admin-count').textContent = data.admin_count || 0;
-                document.getElementById('staff-count').textContent = data.staff_count || 0;
-                document.getElementById('applicant-count').textContent = data.applicant_count || 0;
-                document.getElementById('total-users').textContent = data.total_users || 0;
-            }
-        } catch (error) {
-            console.error('Error loading user stats:', error);
-        }
-    }
-
     // Load staff performance data
     async function loadStaffPerformance() {
         try {
@@ -929,6 +886,12 @@
         }
     }
 
+    const audienceLabels = {
+        'all': 'All Users',
+        'staff': 'Staff Only',
+        'applicant': 'Citizens Only'
+    };
+
     // Load announcements
     async function loadAnnouncements() {
         try {
@@ -940,14 +903,24 @@
             if (data.success && data.announcements && data.announcements.length > 0) {
                 let html = '';
                 data.announcements.forEach(ann => {
+                    const audLabel = audienceLabels[ann.audience] || 'All Users';
                     html += `
                         <div class="p-4 ${ann.color_class.split(' ')[0]} rounded-lg border ${ann.color_class.split(' ')[1]} hover:shadow-md transition">
                             <div class="flex items-start gap-3">
                                 <div class="w-8 h-8 ${ann.color_class.split(' ')[0]} rounded-full flex items-center justify-center flex-shrink-0"><svg class="w-4 h-4 ${ann.color_class.split(' ')[2]}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${ann.icon}" /></svg></div>
                                 <div class="flex-1">
-                                    <div class="flex items-center justify-between"><p class="text-sm font-semibold text-gray-800">${ann.title}</p><span class="text-xs text-gray-400">${ann.time_ago}</span></div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <p class="text-sm font-semibold text-gray-800">${ann.title}</p>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-[11px] px-2 py-0.5 bg-white/80 text-gray-600 rounded-full border border-gray-200">${audLabel}</span>
+                                            <span class="text-xs text-gray-400">${ann.time_ago}</span>
+                                        </div>
+                                    </div>
                                     <p class="text-sm text-gray-600 mt-1">${ann.content}</p>
-                                    <p class="text-xs text-gray-400 mt-2">Posted by ${ann.created_by}</p>
+                                    <div class="flex items-center justify-between mt-2">
+                                        <p class="text-xs text-gray-400">Posted by ${ann.created_by}</p>
+                                        <button onclick="deleteAnnouncement(${ann.id})" class="text-xs text-red-600 hover:underline">Delete</button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -963,12 +936,74 @@
         }
     }
 
+    async function openAllAnnouncementsModal() {
+        const modal = document.getElementById('all-announcements-modal');
+        const list = document.getElementById('all-announcements-list');
+        if (!modal || !list) return;
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        list.innerHTML = '<p class="text-center text-gray-500 py-8">Loading announcements...</p>';
+        try {
+            const response = await fetch('/admin/announcements/all?per_page=50');
+            const data = await response.json();
+            const items = data?.announcements?.data || [];
+            if (items.length === 0) {
+                list.innerHTML = '<p class="text-center text-gray-500 py-8">No announcements found.</p>';
+                return;
+            }
+            list.innerHTML = items.map(ann => `
+                <div class="p-4 bg-gray-50 rounded-xl border border-gray-200 flex items-start justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="font-semibold text-gray-800 text-sm">${ann.title}</span>
+                            <span class="text-[11px] px-2 py-0.5 bg-white text-gray-600 rounded-full border border-gray-200">${audienceLabels[ann.audience] || 'All Users'}</span>
+                        </div>
+                        <p class="text-sm text-gray-600">${ann.content}</p>
+                        <p class="text-xs text-gray-400 mt-1">${new Date(ann.created_at).toLocaleString()}</p>
+                    </div>
+                    <button onclick="deleteAnnouncement(${ann.id}, true)" class="text-xs text-red-600 hover:underline flex-shrink-0">Delete</button>
+                </div>
+            `).join('');
+        } catch (e) {
+            list.innerHTML = '<p class="text-center text-red-600 py-8">Failed to load announcements.</p>';
+        }
+    }
+
+    function closeAllAnnouncementsModal() {
+        const modal = document.getElementById('all-announcements-modal');
+        if (modal) {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    async function deleteAnnouncement(id, refreshModal = false) {
+        if (!confirm('Delete this announcement?')) return;
+        try {
+            const response = await fetch(`/admin/announcements/${id}`, {
+                method: 'DELETE',
+                headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
+            });
+            const data = await response.json();
+            if (data.success) {
+                loadAnnouncements();
+                if (refreshModal) openAllAnnouncementsModal();
+                showSuccessModal('Announcement deleted.');
+            } else {
+                alert('Failed to delete announcement');
+            }
+        } catch (e) {
+            alert('Failed to delete announcement');
+        }
+    }
+
     // Create new announcement
     async function createAnnouncement(event) {
         event.preventDefault();
         const title = document.getElementById('announcement-title').value;
         const content = document.getElementById('announcement-content').value;
         const color = document.getElementById('announcement-color').value;
+        const audience = document.getElementById('announcement-audience').value;
         const notifyUsers = document.getElementById('notify-users').checked;
         
         const submitBtn = event.target.querySelector('button[type="submit"]');
@@ -980,7 +1015,7 @@
             const response = await fetch('/admin/announcements', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-                body: JSON.stringify({ title, content, color, notify_users: notifyUsers })
+                body: JSON.stringify({ title, content, color, audience, notify_users: notifyUsers })
             });
             const data = await response.json();
             if (data.success) {

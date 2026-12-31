@@ -83,20 +83,6 @@ class ProfileController extends Controller
     }
 
     /**
-     * Show the form for editing the profile.
-     *
-     * @return \Illuminate\View\View
-     */
-    public function edit()
-    {
-        /** @var \App\Models\User $user */
-        $user = Auth::user();
-        $user->load('profile');
-        
-        return view('profile.edit', compact('user'));
-    }
-
-    /**
      * Update the user's profile.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -120,8 +106,6 @@ class ProfileController extends Controller
             'middle_name' => ['nullable', 'string', 'max:255'],
             'suffix' => ['nullable', 'string', 'max:10'],
             'phone_number' => ['nullable', 'string', 'max:20'],
-            'email' => ['required', 'email', Rule::unique('users')->ignore($user->id)],
-            'username' => ['required', 'string', Rule::unique('users')->ignore($user->id)],
             'zip_code' => ['nullable', 'string', 'max:10'],
             'address' => ['nullable', 'string', 'max:255'],
             
@@ -139,28 +123,14 @@ class ProfileController extends Controller
             'barangay' => ['nullable', 'string', 'max:255'],
             'city' => ['nullable', 'string', 'max:255'],
             'province' => ['nullable', 'string', 'max:255'],
-            
-            // Password fields
-            'current_password' => ['nullable', 'required_with:new_password', 'current_password'],
-            'new_password' => ['nullable', 'min:8', 'confirmed'],
         ];
 
         $validated = $request->validate($rules);
 
-        // Handle password update
-        if (!empty($validated['new_password'])) {
-            $user->password = Hash::make($validated['new_password']);
-            
-            /** @var \App\Models\UserProfile $profile */
-            $profile = $user->profile;
-            $profile->password_changed_at = Carbon::now();
-            $profile->save();
-        }
-
         // Separate user and profile data
         $userFields = [
             'first_name', 'last_name', 'middle_name', 'suffix',
-            'phone_number', 'email', 'username', 'zip_code', 'address'
+            'phone_number', 'zip_code', 'address'
         ];
         
         $profileFields = [
@@ -206,22 +176,24 @@ class ProfileController extends Controller
         /** @var \App\Models\User $user */
         $user = Auth::user();
 
+        $disk = (string) config('filesystems.uploads_disk', 'public');
+
         // Delete old avatar if exists
-        if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
-            Storage::disk('public')->delete($user->avatar);
+        if ($user->avatar && Storage::disk($disk)->exists($user->avatar)) {
+            Storage::disk($disk)->delete($user->avatar);
         }
 
         // Store new avatar
-        $path = $request->file('avatar')->store('avatars', 'public');
+        $path = $request->file('avatar')->store('avatars', $disk);
         
         $user->update([
             'avatar' => $path
         ]);
 
         // Debug logging
-        if (Storage::disk('public')->exists($path)) {
+        if (Storage::disk($disk)->exists($path)) {
             Log::info('Avatar uploaded successfully: ' . $path);
-            Log::info('Full URL: ' . asset('storage/' . $path));
+            Log::info('Full URL: ' . Storage::disk($disk)->url($path));
         } else {
             Log::error('Avatar upload failed: ' . $path);
         }

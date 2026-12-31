@@ -38,9 +38,13 @@ class DashboardController extends Controller
                 'verified' => ApplicationDocument::where('status', 'verified')->count(),
             ];
             
-            // Active users (users who have logged in recently)
-            // If you don't have last_login_at, just count verified users
-            $activeUsers = User::whereNotNull('email_verified_at')->count();
+            // Active users (users who logged in within the last 30 days, fallback to total users)
+            $activeUsers = User::whereHas('profile', function ($q) {
+                $q->where('last_login_at', '>=', now()->subDays(30));
+            })->count();
+            if ($activeUsers === 0) {
+                $activeUsers = User::count();
+            }
             
             // New users this week
             $newUsersWeek = User::where('created_at', '>=', now()->subDays(7))->count();
@@ -54,23 +58,22 @@ class DashboardController extends Controller
                 ->where('created_at', '<=', now()->subDays(7))
                 ->count();
             
-            // Calculate average processing time (in days) - simplified version
+            // Calculate average processing time (in days)
             $avgDays = 0;
             try {
-                // Get completed applications with both created_at and verified_at
-                $completedApps = ApplicationDocument::where('status', 'verified')
-                    ->whereNotNull('verified_at')
+                $completedApps = ApplicationDocument::whereIn('status', ['verified', 'approved', 'for-release'])
                     ->whereNotNull('created_at')
-                    ->select('created_at', 'verified_at')
-                    ->limit(100)
+                    ->orderBy('created_at', 'desc')
+                    ->select('created_at', 'verified_at', 'updated_at')
+                    ->limit(500)
                     ->get();
                 
                 if ($completedApps->count() > 0) {
                     $totalDays = 0;
                     foreach ($completedApps as $app) {
                         $created = strtotime($app->created_at);
-                        $verified = strtotime($app->verified_at);
-                        $days = ($verified - $created) / 86400; // seconds to days
+                        $completedAt = strtotime($app->verified_at ?? $app->updated_at);
+                        $days = max(0, ($completedAt - $created) / 86400);
                         $totalDays += $days;
                     }
                     $avgDays = round($totalDays / $completedApps->count(), 1);
@@ -92,9 +95,10 @@ class DashboardController extends Controller
             ])->where('created_at', '>=', now()->subDays(30))
               ->count();
             
-            $applicationsTrend = $lastMonthApps > 0 
-                ? '+' . round((($currentMonthApps - $lastMonthApps) / $lastMonthApps) * 100) . '%'
-                : '+0%';
+            $appsDiff = $lastMonthApps > 0
+                ? round((($currentMonthApps - $lastMonthApps) / $lastMonthApps) * 100)
+                : 0;
+            $applicationsTrend = ($appsDiff >= 0 ? '+' : '') . $appsDiff . '%';
             
             $lastMonthCompleted = ApplicationDocument::whereIn('status', ['verified', 'approved', 'for-release'])
                 ->where('created_at', '>=', now()->subDays(60))
@@ -105,9 +109,10 @@ class DashboardController extends Controller
                 ->where('created_at', '>=', now()->subDays(30))
                 ->count();
             
-            $completionTrend = $lastMonthCompleted > 0 
-                ? '+' . round((($currentMonthCompleted - $lastMonthCompleted) / $lastMonthCompleted) * 100) . '%'
-                : '+0%';
+            $compDiff = $lastMonthCompleted > 0
+                ? round((($currentMonthCompleted - $lastMonthCompleted) / $lastMonthCompleted) * 100)
+                : 0;
+            $completionTrend = ($compDiff >= 0 ? '+' : '') . $compDiff . '%';
             
             return response()->json([
                 'success' => true,

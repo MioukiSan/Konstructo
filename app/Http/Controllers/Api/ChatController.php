@@ -18,11 +18,14 @@ class ChatController extends Controller
             ]);
 
             $request->validate([
-                'message' => 'required|string',
-                'conversation_id' => 'nullable|string'
+                'message' => 'required|string|max:2000',
+                'conversation_id' => 'nullable|string|max:128'
             ]);
 
             $agent = new SupportAgent();
+            if ($request->user()) {
+                $agent->setUser($request->user());
+            }
             
             if ($request->conversation_id) {
                 $agent->setConversation($request->conversation_id);
@@ -58,11 +61,15 @@ class ChatController extends Controller
                 'trace' => $e->getTraceAsString()
             ]);
             
-            return response()->json([
+            $errorPayload = [
                 'success' => false,
                 'error' => 'Failed to process message',
-                'message' => $e->getMessage()
-            ], 500);
+            ];
+            if (config('app.debug')) {
+                $errorPayload['message'] = $e->getMessage();
+            }
+
+            return response()->json($errorPayload, 500);
         }
     }
 }

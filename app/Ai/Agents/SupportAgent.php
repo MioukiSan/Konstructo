@@ -15,10 +15,9 @@ class SupportAgent
 
     public function __construct()
     {
-        $this->apiKey = env('GROQ_API_KEY');
+        $this->apiKey = config('services.groq.api_key');
         Log::info('SupportAgent initialized', [
             'api_key_exists' => !empty($this->apiKey),
-            'api_key_prefix' => $this->apiKey ? substr($this->apiKey, 0, 10) . '...' : 'none'
         ]);
     }
 

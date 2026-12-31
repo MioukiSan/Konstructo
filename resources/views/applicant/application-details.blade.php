@@ -1672,7 +1672,7 @@
         if (!applicationId) return;
         
         try {
-            const response = await fetch(`/staff/applications/${applicationId}/assessment`, {
+            const response = await fetch(`/applicant/applications/${applicationId}/assessment`, {
                 headers: {
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': getCsrfToken(),
@@ -1697,7 +1697,7 @@
         if (!applicationId) return;
         
         try {
-            const response = await fetch(`/staff/applications/${applicationId}/bfp-data`, {
+            const response = await fetch(`/applicant/applications/${applicationId}/bfp-data`, {
                 headers: {
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': getCsrfToken(),
@@ -1783,7 +1783,7 @@
         if (!applicationId) return;
         
         try {
-            const statusResponse = await fetch(`/staff/applications/${applicationId}/cpdo-status`, {
+            const statusResponse = await fetch(`/applicant/applications/${applicationId}/cpdo-status`, {
                 headers: {
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': getCsrfToken(),
@@ -1802,7 +1802,7 @@
                 }
             }
             
-            const assessmentResponse = await fetch(`/staff/applications/${applicationId}/cpdo-assessment`, {
+            const assessmentResponse = await fetch(`/applicant/applications/${applicationId}/cpdo-assessment`, {
                 headers: {
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': getCsrfToken(),

@@ -31,18 +31,39 @@
 </div>
 
     <!-- Section Header -->
-    <div class="flex items-center justify-between mb-8">
+    <div class="flex items-center justify-between mb-6">
         <div>
-            <h1 class="text-3xl font-bold text-gray-800">Our Services</h1>
-            <p class="text-gray-500 mt-1">Select a service to get started with your application</p>
+            <h1 class="text-3xl font-bold text-gray-800">Dashboard</h1>
+            <p class="text-gray-500 mt-1">Track your building permit applications and city announcements</p>
         </div>
         <div class="hidden sm:block">
-            <span class="text-sm text-gray-400">⚡ 24/7 Online Services</span>
+            <span class="text-sm text-gray-400">24/7 Online Services</span>
         </div>
     </div>
 
-    <!-- Services Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    <!-- Application Summary Stats -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white rounded-2xl shadow-sm p-5 border-l-4 border-[#155386]">
+            <p class="text-xs font-medium text-gray-500">Total Applications</p>
+            <p class="text-2xl font-bold text-gray-800 mt-1" id="applicant-stat-total">0</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm p-5 border-l-4 border-yellow-500">
+            <p class="text-xs font-medium text-gray-500">In Review / Pending</p>
+            <p class="text-2xl font-bold text-yellow-600 mt-1" id="applicant-stat-pending">0</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm p-5 border-l-4 border-green-500">
+            <p class="text-xs font-medium text-gray-500">Approved / Released</p>
+            <p class="text-2xl font-bold text-green-600 mt-1" id="applicant-stat-approved">0</p>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm p-5 border-l-4 border-gray-400">
+            <p class="text-xs font-medium text-gray-500">Drafts</p>
+            <p class="text-2xl font-bold text-gray-700 mt-1" id="applicant-stat-draft">0</p>
+        </div>
+    </div>
+
+    <!-- Services + Recent Applications & Announcements -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+    <div class="lg:col-span-1">
 
         <!-- Building Permit Card -->
         <div class="group relative" id="building-permit-card">
@@ -117,54 +138,32 @@
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- Coming Soon Card 1 -->
-        <div class="group relative opacity-75">
-            <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
-                <div class="h-2 bg-gradient-to-r from-gray-300 to-gray-400"></div>
-                <div class="p-8">
-                    <div class="mb-6">
-                        <div class="w-20 h-20 bg-gradient-to-br from-gray-300 to-gray-400 rounded-2xl flex items-center justify-center">
-                            <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </div>
-                    </div>
-                    <h3 class="text-2xl font-bold text-gray-400 mb-2">Coming Soon</h3>
-                    <p class="text-gray-400 text-sm leading-relaxed mb-6">
-                        We're working on something exciting. Check back later for new services.
-                    </p>
-                    <div class="inline-flex items-center gap-2 text-sm text-gray-400">
-                        <span class="w-2 h-2 bg-gray-400 rounded-full animate-pulse"></span>
-                        <span>Estimated launch: Q2 2025</span>
-                    </div>
-                </div>
+    <!-- Right Column: Recent Applications + Announcements -->
+    <div class="lg:col-span-2 space-y-6">
+        <!-- Recent Applications -->
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-gray-800">Recent Applications</h2>
+                <a href="/applicant/applications" class="text-sm text-[#155386] hover:underline font-medium">View All →</a>
+            </div>
+            <div id="applicant-recent-apps" class="space-y-3">
+                <p class="text-sm text-gray-400 text-center py-6">Loading applications...</p>
             </div>
         </div>
 
-        <!-- Coming Soon Card 2 -->
-        <div class="group relative opacity-75">
-            <div class="bg-white rounded-3xl shadow-lg overflow-hidden">
-                <div class="h-2 bg-gradient-to-r from-gray-300 to-gray-400"></div>
-                <div class="p-8">
-                    <div class="mb-6">
-                        <div class="w-20 h-20 bg-gradient-to-br from-gray-300 to-gray-400 rounded-2xl flex items-center justify-center">
-                            <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                            </svg>
-                        </div>
-                    </div>
-                    <h3 class="text-2xl font-bold text-gray-400 mb-2">Coming Soon</h3>
-                    <p class="text-gray-400 text-sm leading-relaxed mb-6">
-                        New services are in development. Stay tuned for updates.
-                    </p>
-                    <div class="inline-flex items-center gap-2 text-sm text-gray-400">
-                        <span class="w-2 h-2 bg-gray-400 rounded-full animate-pulse"></span>
-                        <span>Estimated launch: Q3 2025</span>
-                    </div>
-                </div>
+        <!-- Announcements -->
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-gray-800">Announcements</h2>
+                <span class="text-xs bg-blue-50 text-[#155386] px-2.5 py-1 rounded-full font-medium">City Updates</span>
+            </div>
+            <div id="applicant-announcements" class="space-y-3">
+                <p class="text-sm text-gray-400 text-center py-6">Loading announcements...</p>
             </div>
         </div>
+    </div>
     </div>
 </div>
 
@@ -176,7 +175,12 @@
      const MAX_APPLICATIONS_PER_DAY = 3;
 
     document.addEventListener('DOMContentLoaded', async function() {
-        await checkDailyApplicationLimit();
+        await Promise.all([
+            checkDailyApplicationLimit(),
+            loadApplicantSummary(),
+            loadApplicantRecentApplications(),
+            loadApplicantAnnouncements()
+        ]);
     });
 
     async function checkDailyApplicationLimit() {
@@ -236,23 +240,98 @@
         }
     }
 
-    async function loadApplicationStats() {
+    async function loadApplicantSummary() {
         try {
             const response = await fetch('/applicant/applications/stats', {
-                headers: {
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                }
+                headers: { 'Accept': 'application/json' }
             });
-            
             const stats = await response.json();
-            
-            document.getElementById('total-apps').textContent = stats.total || 0;
-            document.getElementById('pending-apps').textContent = stats.pending || 0;
-            document.getElementById('remaining-apps').textContent = Math.max(0, APPLICATION_LIMIT - (stats.total || 0));
-            
+            const inProgress = (stats.pending || 0) + (stats.under_review || 0) + (stats.document_verification || 0);
+            const completed = (stats.approved || 0) + (stats.for_release || 0) + (stats.verified || 0);
+            document.getElementById('applicant-stat-total').textContent = stats.total || 0;
+            document.getElementById('applicant-stat-pending').textContent = inProgress;
+            document.getElementById('applicant-stat-approved').textContent = completed;
+            document.getElementById('applicant-stat-draft').textContent = stats.draft || 0;
         } catch (error) {
             console.error('Error loading application stats:', error);
+        }
+    }
+
+    async function loadApplicantRecentApplications() {
+        const container = document.getElementById('applicant-recent-apps');
+        if (!container) return;
+        try {
+            const response = await fetch('/applicant/applications/data', {
+                headers: { 'Accept': 'application/json' }
+            });
+            const data = await response.json();
+            const apps = data.applications || [];
+            if (apps.length === 0) {
+                container.innerHTML = '<p class="text-sm text-gray-500 text-center py-6">No applications yet. Click Start Application to begin.</p>';
+                return;
+            }
+            const statusClasses = {
+                'draft': 'bg-gray-100 text-gray-600',
+                'pending': 'bg-yellow-100 text-yellow-700',
+                'under-review': 'bg-blue-100 text-blue-700',
+                'document-verification': 'bg-indigo-100 text-indigo-700',
+                'approved': 'bg-green-100 text-green-700',
+                'for-release': 'bg-purple-100 text-purple-700',
+                'verified': 'bg-emerald-100 text-emerald-700',
+                'rejected': 'bg-red-100 text-red-700'
+            };
+            container.innerHTML = apps.slice(0, 3).map(app => `
+                <a href="/applicant/application-details/${app.id}" class="flex items-center justify-between p-3.5 rounded-xl border border-gray-100 hover:bg-gray-50 transition">
+                    <div>
+                        <p class="text-sm font-semibold text-gray-800">${app.project_title || 'Untitled Project'}</p>
+                        <p class="text-xs text-gray-400 font-mono mt-0.5">${app.application_number || 'Pending'}</p>
+                    </div>
+                    <span class="text-xs px-2.5 py-1 rounded-full font-medium ${statusClasses[app.status] || 'bg-gray-100 text-gray-600'}">
+                        ${app.status_display || app.status}
+                    </span>
+                </a>
+            `).join('');
+        } catch (error) {
+            container.innerHTML = '<p class="text-sm text-red-500 text-center py-6">Failed to load applications.</p>';
+        }
+    }
+
+    async function loadApplicantAnnouncements() {
+        const container = document.getElementById('applicant-announcements');
+        if (!container) return;
+        try {
+            const response = await fetch('/announcements/feed?limit=5', {
+                headers: { 'Accept': 'application/json' }
+            });
+            const data = await response.json();
+            if (data.success && data.announcements && data.announcements.length > 0) {
+                container.innerHTML = data.announcements.map(ann => {
+                    const cls = (ann.color_class || 'bg-blue-50 border-blue-200 text-blue-600').split(' ');
+                    return `
+                        <div class="p-4 ${cls[0]} rounded-xl border ${cls[1]}">
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 ${cls[0]} rounded-full flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-4 h-4 ${cls[2]}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${ann.icon}" />
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <p class="text-sm font-semibold text-gray-800">${ann.title}</p>
+                                        <span class="text-xs text-gray-400">${ann.time_ago}</span>
+                                    </div>
+                                    <p class="text-sm text-gray-600 mt-1">${ann.content}</p>
+                                    <p class="text-xs text-gray-400 mt-1.5">Posted by ${ann.created_by}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                container.innerHTML = '<p class="text-sm text-gray-500 text-center py-6">No active announcements.</p>';
+            }
+        } catch (error) {
+            container.innerHTML = '<p class="text-sm text-red-500 text-center py-6">Failed to load announcements.</p>';
         }
     }
 </script>

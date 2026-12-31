@@ -35,4 +35,26 @@ return [
         ],
     ],
 
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'refresh_token' => env('GOOGLE_REFRESH_TOKEN'),
+        'redirect_uri' => env('GOOGLE_REDIRECT_URI', 'http://localhost'),
+    ],
+
+    'groq' => [
+        'api_key' => env('GROQ_API_KEY'),
+    ],
+
+    'hub' => [
+        'url' => env('HUB_PORTAL_URL', 'http://localhost:8001'),
+        'internal_url' => env('HUB_INTERNAL_URL', env('HUB_PORTAL_URL', 'http://localhost:8001')),
+        'client_id' => env('HUB_CLIENT_ID', 'konstrukto'),
+        'client_secret' => env('HUB_CLIENT_SECRET'),
+        'session_lifetime_seconds' => (int) env('HUB_SESSION_LIFETIME_SECONDS', 300),
+        'admin_roles' => array_values(array_filter(array_map('trim', explode(',', (string) env('HUB_ADMIN_ROLES', 'hub_superadmin'))))),
+        'staff_roles' => array_values(array_filter(array_map('trim', explode(',', (string) env('HUB_STAFF_ROLES', 'staff,department_admin'))))),
+        'centralized_notifications' => (bool) env('HUB_CENTRALIZED_NOTIFICATIONS', true),
+    ],
+
 ];

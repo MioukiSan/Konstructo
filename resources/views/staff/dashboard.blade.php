@@ -19,7 +19,7 @@
                 <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
-                <span id="selected-date-display" class="font-medium">April 2026</span>
+                <span id="selected-date-display" class="font-medium">{{ now()->format('F Y') }}</span>
                 <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
@@ -35,7 +35,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                             </svg>
                         </button>
-                        <h2 id="calendar-month-year" class="text-xl font-bold text-gray-800">April 2026</h2>
+                        <h2 id="calendar-month-year" class="text-xl font-bold text-gray-800">{{ now()->format('F Y') }}</h2>
                         <button onclick="changeCalendarMonth(1)" class="w-9 h-9 rounded-lg hover:bg-gray-100 flex items-center justify-center transition">
                             <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
@@ -147,7 +147,7 @@
 <!-- DATE RANGE INDICATOR - RIGHT ALIGNED -->
 <div class="mb-4 flex items-center justify-end gap-2" id="date-range-indicator">
     <span class="text-xs text-gray-500">Showing data for:</span>
-    <span class="text-sm font-semibold text-[#155386] bg-blue-50 px-3 py-1 rounded-full" id="current-date-range">April 2026</span>
+    <span class="text-sm font-semibold text-[#155386] bg-blue-50 px-3 py-1 rounded-full" id="current-date-range">{{ now()->format('F Y') }}</span>
 </div>
 
 <!-- TOP STATS - 4 cards -->
@@ -413,6 +413,17 @@
         </div>
     </div>
 </div>
+
+<!-- Announcements Card -->
+<div class="bg-white rounded-xl shadow-sm p-6 mt-8">
+    <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold text-gray-800">Announcements</h2>
+        <span class="text-xs bg-blue-50 text-[#155386] px-2.5 py-1 rounded-full font-medium">From Admin</span>
+    </div>
+    <div id="staff-announcements-container" class="space-y-3">
+        <p class="text-sm text-gray-400 text-center py-6">Loading announcements...</p>
+    </div>
+</div>
 </div>
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
     <div class="bg-white rounded-xl shadow-sm p-6 h-full">
@@ -530,11 +541,22 @@
         </div>
     </div>
 </div>
+
+<!-- Announcements Card -->
+<div class="bg-white rounded-xl shadow-sm p-6 mt-8">
+    <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold text-gray-800">Announcements</h2>
+        <span class="text-xs bg-blue-50 text-[#155386] px-2.5 py-1 rounded-full font-medium">From Admin</span>
+    </div>
+    <div id="staff-announcements-container" class="space-y-3">
+        <p class="text-sm text-gray-400 text-center py-6">Loading announcements...</p>
+    </div>
+</div>
 </div>
 
 
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
 <script>
     let donutChart = null;
     let currentUserPosition = null;
@@ -565,6 +587,7 @@
         
         fetchUserPosition();
         loadDashboardData();
+        loadStaffAnnouncements();
         
         document.getElementById('trend-period')?.addEventListener('change', function() {
             loadTrendData();
@@ -573,6 +596,43 @@
         updateCalendarDisplay();
     });
     
+    async function loadStaffAnnouncements() {
+        const container = document.getElementById('staff-announcements-container');
+        if (!container) return;
+        try {
+            const response = await fetch('/announcements/feed?limit=5');
+            const data = await response.json();
+            if (data.success && data.announcements && data.announcements.length > 0) {
+                container.innerHTML = data.announcements.map(ann => {
+                    const cls = (ann.color_class || 'bg-blue-50 border-blue-200 text-blue-600').split(' ');
+                    return `
+                        <div class="p-4 ${cls[0]} rounded-lg border ${cls[1]}">
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 ${cls[0]} rounded-full flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-4 h-4 ${cls[2]}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${ann.icon}" />
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <p class="text-sm font-semibold text-gray-800">${ann.title}</p>
+                                        <span class="text-xs text-gray-400">${ann.time_ago}</span>
+                                    </div>
+                                    <p class="text-sm text-gray-600 mt-1">${ann.content}</p>
+                                    <p class="text-xs text-gray-400 mt-1.5">Posted by ${ann.created_by}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                container.innerHTML = '<p class="text-sm text-gray-500 text-center py-6">No active announcements.</p>';
+            }
+        } catch (e) {
+            container.innerHTML = '<p class="text-sm text-red-500 text-center py-6">Failed to load announcements.</p>';
+        }
+    }
+
     function toggleCalendarDropdown() {
         const dropdown = document.getElementById('calendar-dropdown');
         dropdown.classList.toggle('hidden');

@@ -1,62 +1,53 @@
-<aside id="sidebar" class="md:flex w-20 bg-white min-h-screen h-full shadow-md fixed top-0 left-0 flex flex-col items-start py-6 overflow-y-auto transition-all duration-300 rounded-tr-2xl rounded-br-2xl scrollbar-hide z-40 -translate-x-full md:translate-x-0 hidden md:flex sidebar-hover">
+<aside id="sidebar" class="w-20 bg-white min-h-screen h-full shadow-md fixed top-0 left-0 flex-col items-start py-6 overflow-y-auto overflow-x-hidden transition-[width,transform] duration-200 ease-out rounded-tr-2xl rounded-br-2xl scrollbar-hide z-40 -translate-x-full md:translate-x-0 hidden md:flex sidebar-hover">
 
     <!-- Close button for mobile -->
-    <div id="mobile-close" class="md:hidden absolute top-4 right-4 cursor-pointer p-2 rounded-lg hover:bg-gray-100 transition">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor">
+    <div id="mobile-close" class="md:hidden absolute top-4 right-4 cursor-pointer p-2 rounded-lg hover:bg-gray-100 transition-colors duration-150">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
         </svg>
     </div>
 
     <!-- Logo with Konstructo Name (hover to expand) -->
-    <div class="mb-10 px-6 w-full flex items-center gap-3">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-[#155386] min-w-8" fill="none" stroke="currentColor">
+    <div class="mb-8 px-6 w-full flex items-center gap-3 overflow-hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 shrink-0 text-[#155386]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
-        <span class="text-lg font-bold whitespace-nowrap sidebar-text transition-opacity duration-300">
+        <span class="text-lg font-bold whitespace-nowrap sidebar-text transition-opacity duration-200 ease-out">
             <span class="text-[#155386]">Konstr</span><span class="text-[rgb(64,121,140)]">ucto</span>
         </span>
     </div>
 
     <!-- Navigation - Role-based routes -->
-    <nav class="flex flex-col items-start gap-6 flex-1 w-full px-4">
+    <nav class="flex flex-col items-start gap-2 flex-1 w-full px-4">
         
         <!-- Home/Dashboard - Common for all roles -->
-        <a href="/{{ auth()->user()->role }}/dashboard" class="w-full flex items-center gap-4 p-2 rounded-xl {{ request()->is('*/dashboard') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 min-w-6" fill="none" stroke="currentColor">
+        <a href="/{{ auth()->user()->role }}/dashboard" class="w-full flex items-center gap-4 px-3 py-2 rounded-xl overflow-hidden {{ request()->is('*/dashboard') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155386]/40">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
             </svg>
-            <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-300">Dashboard</span>
+            <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-200 ease-out">Dashboard</span>
         </a>
 
         <!-- ROLE-SPECIFIC ROUTES -->
         
         <!-- ADMIN ROUTES -->
         @if(auth()->user()->role === 'admin')
-            <!-- User Management -->
-            <a href="/admin/users" class="w-full flex items-center gap-4 p-2 rounded-xl {{ request()->is('admin/users*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 min-w-6" fill="none" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-                </svg>
-                <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-300">User Management</span>
-            </a>
-
             <!-- All Applications -->
-            <a href="/admin/applications" class="w-full flex items-center gap-4 p-2 rounded-xl {{ request()->is('admin/applications*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 min-w-6" fill="none" stroke="currentColor">
+            <a href="/admin/applications" class="w-full flex items-center gap-4 px-3 py-2 rounded-xl overflow-hidden {{ request()->is('admin/applications*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155386]/40">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                 </svg>
-                <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-300">All Applications</span>
+                <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-200 ease-out">All Applications</span>
             </a>
 
             <!-- Archive (Admin only) -->
-            <a href="/admin/archived-applications" class="w-full flex items-center gap-4 p-2 rounded-xl {{ request()->is('admin/archived-applications*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 min-w-6" fill="none" stroke="currentColor">
+            <a href="/admin/archived-applications" class="w-full flex items-center gap-4 px-3 py-2 rounded-xl overflow-hidden {{ request()->is('admin/archived-applications*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155386]/40">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
                 </svg>
-                <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-300">Archive</span>
+                <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-200 ease-out">Archive</span>
             </a>
 
 <!-- STAFF ROUTES -->
@@ -75,68 +66,68 @@
     @endphp
 
     <!-- Applications - All staff can see -->
-    <a href="/staff/applications" class="w-full flex items-center gap-4 p-2 rounded-xl {{ request()->is('staff/applications*') && !request()->is('staff/archived-applications*') && !request()->is('staff/ownership-verifications/verified*') && !request()->is('staff/payment-assessments*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 min-w-6" fill="none" stroke="currentColor">
+    <a href="/staff/applications" class="w-full flex items-center gap-4 px-3 py-2 rounded-xl overflow-hidden {{ request()->is('staff/applications*') && !request()->is('staff/archived-applications*') && !request()->is('staff/ownership-verifications/verified*') && !request()->is('staff/payment-assessments*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155386]/40">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
         </svg>
-        <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-300">Applications</span>
+        <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-200 ease-out">Applications</span>
     </a>
 
 
 
     <!-- Payment Assessments - TREASURER ONLY -->
     @if($isTreasurer)
-    <a href="/staff/payment-assessments" class="w-full flex items-center gap-4 p-2 rounded-xl {{ request()->is('staff/payment-assessments*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 min-w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <a href="/staff/payment-assessments" class="w-full flex items-center gap-4 px-3 py-2 rounded-xl overflow-hidden {{ request()->is('staff/payment-assessments*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155386]/40">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
                   d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
                   d="M12 8v4m0 4h.01" />
         </svg>
-        <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-300">Payment Assessments</span>
+        <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-200 ease-out">Payment Assessments</span>
     </a>
     @endif
 
     <!-- Ownership Verifications (Verified) - HIDDEN for Mayor, Engineer, Architect, BFP -->
     @if(!$hideVerifiedOwnership)
-    <a href="/staff/ownership-verifications/verified" class="w-full flex items-center gap-4 p-2 rounded-xl {{ request()->is('staff/ownership-verifications/verified*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 min-w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <a href="/staff/ownership-verifications/verified" class="w-full flex items-center gap-4 px-3 py-2 rounded-xl overflow-hidden {{ request()->is('staff/ownership-verifications/verified*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155386]/40">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
                   d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
         </svg>
-        <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-300">Verified Ownership</span>
+        <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-200 ease-out">Verified Ownership</span>
     </a>
     @endif
 
     <!-- Archive - ONLY for Engineer and Architect positions (NOT for Mayor) -->
     @if($isEngineerOrArchitect && !$isMayor)
-    <a href="/staff/archived-applications" class="w-full flex items-center gap-4 p-2 rounded-xl {{ request()->is('staff/archived-applications*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 min-w-6" fill="none" stroke="currentColor">
+    <a href="/staff/archived-applications" class="w-full flex items-center gap-4 px-3 py-2 rounded-xl overflow-hidden {{ request()->is('staff/archived-applications*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155386]/40">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
         </svg>
-        <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-300">Archive</span>
+        <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-200 ease-out">Archive</span>
     </a>
     @endif
 
     <!-- Client Satisfaction Surveys - All staff can see (including Mayor) -->
-    <a href="/staff/surveys" class="w-full flex items-center gap-4 p-2 rounded-xl {{ request()->is('staff/surveys*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 min-w-6" fill="none" stroke="currentColor">
+    <a href="/staff/surveys" class="w-full flex items-center gap-4 px-3 py-2 rounded-xl overflow-hidden {{ request()->is('staff/surveys*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155386]/40">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
-        <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-300">Surveys</span>
+        <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-200 ease-out">Surveys</span>
     </a>
 
 
         <!-- APPLICANT ROUTES -->
         @elseif(auth()->user()->role === 'applicant')
             <!-- My Applications -->
-            <a href="/applicant/applications" class="w-full flex items-center gap-4 p-2 rounded-xl {{ request()->is('applicant/applications*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 min-w-6" fill="none" stroke="currentColor">
+            <a href="/applicant/applications" class="w-full flex items-center gap-4 px-3 py-2 rounded-xl overflow-hidden {{ request()->is('applicant/applications*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155386]/40">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
-                <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-300">Applications</span>
+                <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-200 ease-out">Applications</span>
             </a>
             
             <!-- NO Archive for Applicant -->
@@ -148,44 +139,42 @@
         <div class="w-full border-t border-gray-200 my-2"></div>
 
         <!-- CHAT - Universal link for ALL ROLES -->
-        <a href="{{ route('chat') }}" class="w-full flex items-center gap-4 p-2 rounded-xl {{ request()->is('chat') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition relative">
-            <div class="relative">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 min-w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                          d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                </svg>
-            </div>
-            <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-300">Messages</span>
+        <a href="{{ route('chat') }}" class="w-full flex items-center gap-4 px-3 py-2 rounded-xl overflow-hidden {{ request()->is('chat') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155386]/40 relative">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                      d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+            <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-200 ease-out">Messages</span>
         </a>
 
         <!-- PROFILE - Universal link for ALL ROLES -->
-        <a href="/profile" class="w-full flex items-center gap-4 p-2 rounded-xl {{ request()->is('profile*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 min-w-6" fill="none" stroke="currentColor">
+        <a href="/profile" class="w-full flex items-center gap-4 px-3 py-2 rounded-xl overflow-hidden {{ request()->is('profile*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155386]/40">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
             </svg>
-            <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-300">Profile</span>
+            <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-200 ease-out">Profile</span>
         </a>
 
         <!-- ADMIN SYSTEM SETTINGS AND USER MANUAL -->
         @if(auth()->user()->role === 'admin')
             <!-- System Settings (Admin only) -->
-            <a href="/admin/settings" class="w-full flex items-center gap-4 p-2 rounded-xl {{ request()->is('admin/settings*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 min-w-6" fill="none" stroke="currentColor">
+            <a href="/admin/settings" class="w-full flex items-center gap-4 px-3 py-2 rounded-xl overflow-hidden {{ request()->is('admin/settings*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155386]/40">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                 </svg>
-                <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-300">System Settings</span>
+                <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-200 ease-out">System Settings</span>
             </a>
 
             <!-- User Manual (Admin only) -->
-            <a href="/admin/user-manual" class="w-full flex items-center gap-4 p-2 rounded-xl {{ request()->is('admin/user-manual*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 min-w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <a href="/admin/user-manual" class="w-full flex items-center gap-4 px-3 py-2 rounded-xl overflow-hidden {{ request()->is('admin/user-manual*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155386]/40">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
                         d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
                 </svg>
-                <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-300">User Manual</span>
+                <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-200 ease-out">User Manual</span>
             </a>
         @endif
 
@@ -200,23 +189,23 @@
             
             <!-- System Settings (Staff - MAYOR ONLY) -->
             @if($isMayor)
-            <a href="/staff/settings" class="w-full flex items-center gap-4 p-2 rounded-xl {{ request()->is('staff/settings*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 min-w-6" fill="none" stroke="currentColor">
+            <a href="/staff/settings" class="w-full flex items-center gap-4 px-3 py-2 rounded-xl overflow-hidden {{ request()->is('staff/settings*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155386]/40">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                 </svg>
-                <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-300">System Settings</span>
+                <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-200 ease-out">System Settings</span>
             </a>
             @endif
             
             <!-- User Manual (Staff only) -->
-            <a href="/staff/user-manual" class="w-full flex items-center gap-4 p-2 rounded-xl {{ request()->is('staff/user-manual*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 min-w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <a href="/staff/user-manual" class="w-full flex items-center gap-4 px-3 py-2 rounded-xl overflow-hidden {{ request()->is('staff/user-manual*') ? 'bg-[#155386] text-white' : 'text-gray-500 hover:bg-gray-100' }} transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155386]/40">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
                         d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
                 </svg>
-                <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-300">User Manual</span>
+                <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-200 ease-out">User Manual</span>
             </a>
         @endif
 
@@ -225,12 +214,12 @@
     <!-- Logout -->
     <div class="mt-auto pt-6 w-full px-4">
         <button onclick="showLogoutModal()" 
-           class="w-full flex items-center gap-4 p-2 rounded-xl text-gray-500 hover:bg-red-50 hover:text-red-600 transition cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 min-w-6" fill="none" stroke="currentColor">
+           class="w-full flex items-center gap-4 px-3 py-2 rounded-xl overflow-hidden text-gray-500 hover:bg-red-50 hover:text-red-600 transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/40 cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
             </svg>
-            <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-300">Logout</span>
+            <span class="text-sm font-medium whitespace-nowrap sidebar-text transition-opacity duration-200 ease-out">Logout</span>
         </button>
     </div>
 
@@ -416,6 +405,11 @@
             `;
         }
         
+        if (typeof clearApplicationStorage === 'function') {
+            clearApplicationStorage();
+        }
+        localStorage.setItem('konstructo_logout', Date.now().toString());
+
         setTimeout(() => {
             const form = document.getElementById('logout-form');
             if (form) {
@@ -427,11 +421,11 @@
 
 <style>
     #sidebar {
-        transition: width 0.3s ease-in-out, transform 0.3s ease-in-out;
+        transition: width 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     #sidebar span {
-        transition: opacity 0.3s ease-in-out;
+        transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     @media (max-width: 767px) {
@@ -444,14 +438,6 @@
         }
     }
 
-    .min-w-6 {
-        min-width: 1.5rem;
-    }
-    
-    .min-w-8 {
-        min-width: 2rem;
-    }
-    
     .scrollbar-hide::-webkit-scrollbar {
         display: none;
     }
@@ -462,41 +448,26 @@
     }
     
     #sidebar {
-        box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+        box-shadow: 4px 0 10px rgba(0, 0, 0, 0.08);
     }
 
     #logout-modal {
-        transition: opacity 0.2s ease-in-out;
+        transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
         z-index: 70;
     }
     
     #logout-modal .bg-white {
-        animation: modalSlideIn 0.3s ease-out;
+        animation: modalSlideIn 200ms cubic-bezier(0.23, 1, 0.32, 1);
     }
     
     @keyframes modalSlideIn {
         from {
-            transform: translateY(-20px);
+            transform: translateY(-12px) scale(0.97);
             opacity: 0;
         }
         to {
-            transform: translateY(0);
+            transform: translateY(0) scale(1);
             opacity: 1;
         }
-    }
-
-    @keyframes pulse {
-        0%, 100% {
-            opacity: 1;
-            transform: scale(1);
-        }
-        50% {
-            opacity: 0.5;
-            transform: scale(1.2);
-        }
-    }
-    
-    .animate-pulse {
-        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
 </style>

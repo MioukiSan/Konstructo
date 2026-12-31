@@ -1,13 +1,13 @@
-<div x-data="chatbot()" x-init="init()" class="fixed bottom-6 right-6 z-50">
+<div x-data="chatbot()" x-init="init()" @keydown.escape.window="open = false" class="fixed bottom-6 right-6 z-50">
 
     <!-- Floating Button -->
     <button @click="open = !open"
-        class="w-14 h-14 bg-white border border-gray-200 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition">
+        aria-label="Toggle support chat"
+        class="w-14 h-14 bg-white border border-gray-200 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl hover:bg-gray-50 active:scale-[0.97] transition-[transform,box-shadow,background-color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155386]/40">
 
         <!-- Konstructo Chat Icon -->
         <svg xmlns="http://www.w3.org/2000/svg"
-            class="w-7 h-7"
-            style="color: #155386;"
+            class="w-6 h-6 text-[#155386]"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor">
@@ -22,24 +22,27 @@
 
     <!-- Chat Window -->
     <div x-show="open"
-        x-transition:enter="transition ease-out duration-300"
-        x-transition:enter-start="opacity-0 scale-95"
-        x-transition:enter-end="opacity-100 scale-100"
-        x-transition:leave="transition ease-in duration-200"
-        x-transition:leave-start="opacity-100 scale-100"
-        x-transition:leave-end="opacity-0 scale-95"
-        class="absolute bottom-16 right-0 w-96 bg-white rounded-2xl shadow-xl border overflow-hidden">
+        x-cloak
+        style="display: none;"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+        x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+        x-transition:leave="transition ease-out duration-150"
+        x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+        x-transition:leave-end="opacity-0 scale-95 translate-y-1"
+        class="origin-bottom-right absolute bottom-16 right-0 w-[calc(100vw-3rem)] sm:w-96 max-h-[calc(100vh-7rem)] flex flex-col bg-white rounded-2xl shadow-lg border border-gray-200/80 overflow-hidden">
         
         <!-- Header -->
-        <div class="flex items-center justify-between px-4 py-3 border-b" style="background: linear-gradient(to right, #155386, #1F363D);">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-[#155386]/20 bg-[#155386] shrink-0">
             <div class="flex items-center gap-2">
-                <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
-                <h3 class="font-semibold text-white">
+                <span class="w-2 h-2 bg-emerald-400 rounded-full"></span>
+                <h3 class="font-semibold text-white text-sm">
                     Konstructo Support
                 </h3>
             </div>
             <button @click="open = false"
-                class="text-white hover:text-gray-200 transition">
+                aria-label="Close support chat"
+                class="text-white/80 hover:text-white active:scale-[0.97] transition-[color,transform] duration-150 ease-out rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
                 <svg xmlns="http://www.w3.org/2000/svg"
                     class="w-5 h-5"
                     fill="none"
@@ -54,26 +57,25 @@
         </div>
 
         <!-- Chat Messages Area -->
-        <div class="h-96 overflow-y-auto p-4 space-y-4" x-ref="messagesContainer">
+        <div class="flex-1 min-h-0 h-80 max-h-96 overflow-y-auto p-4 space-y-3" x-ref="messagesContainer">
             <template x-for="(message, index) in messages" :key="index">
                 <div class="flex" :class="{'justify-end': message.role === 'user', 'justify-start': message.role === 'assistant'}">
                     <div 
-                        class="max-w-xs px-4 py-2 rounded-lg shadow"
+                        class="max-w-xs px-4 py-2 rounded-xl shadow-sm"
                         :class="{
-                            'text-white rounded-br-none': message.role === 'user',
+                            'bg-[#155386] text-white rounded-br-none': message.role === 'user',
                             'bg-gray-100 text-gray-800 rounded-bl-none': message.role === 'assistant'
                         }"
-                        :style="message.role === 'user' ? {backgroundColor: '#155386'} : {}"
                     >
                         <div class="text-sm whitespace-pre-wrap break-words" x-html="formatMessage(message.content)"></div>
-                        <span class="text-xs opacity-75 mt-1 block" x-text="formatTime(message.timestamp)"></span>
+                        <span class="text-xs opacity-70 mt-1 block tabular-nums" x-text="formatTime(message.timestamp)"></span>
                     </div>
                 </div>
             </template>
             
             <!-- Typing Indicator -->
-            <div x-show="isTyping" class="flex justify-start">
-                <div class="bg-gray-100 text-gray-800 px-4 py-3 rounded-lg rounded-bl-none">
+            <div x-show="isTyping" x-cloak style="display: none;" class="flex justify-start">
+                <div class="bg-gray-100 text-gray-800 px-4 py-3 rounded-xl rounded-bl-none">
                     <div class="flex space-x-1">
                         <div class="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style="animation-delay: 0s"></div>
                         <div class="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
@@ -83,41 +85,36 @@
             </div>
         </div>
 
-        <!-- Suggested Questions (shown when no messages) -->
-        <div x-show="messages.length === 0" class="px-4 pb-4">
+        <!-- Suggested Questions (shown before user sends first message) -->
+        <div x-show="messages.filter(m => m.role === 'user').length === 0" class="px-4 pb-4 shrink-0">
             <p class="text-xs text-gray-500 mb-2">Suggested questions:</p>
             <div class="space-y-2">
                 <template x-for="question in suggestedQuestions" :key="question">
                     <button
+                        type="button"
                         @click="useSuggestedQuestion(question)"
-                        class="w-full text-left border rounded-lg px-3 py-2 text-sm hover:bg-gray-50 transition flex justify-between items-center group"
-                        style="border-color: #e5e7eb;"
-                        @mouseenter="$el.style.borderColor = 'rgb(100, 135, 156)'"
-                        @mouseleave="$el.style.borderColor = '#e5e7eb'">
+                        class="w-full text-left border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 hover:border-[#155386]/40 hover:bg-gray-50 active:scale-[0.98] transition-colors duration-150 flex justify-between items-center group">
                         <span x-text="question"></span>
-                        <span class="opacity-0 group-hover:opacity-100 transition" style="color: #155386;">↑</span>
+                        <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-150 text-[#155386]">↑</span>
                     </button>
                 </template>
             </div>
         </div>
 
         <!-- Chat Input -->
-        <div class="border-t p-3">
+        <div class="border-t border-gray-100 p-3 shrink-0">
             <form @submit.prevent="sendMessage()" class="flex gap-2">
                 <input
                     type="text"
                     x-model="newMessage"
-                    placeholder="Type your message..."
-                    class="flex-1 px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2"
-                    style="--tw-ring-color: #155386;"
+                    placeholder="Type your message"
+                    class="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#155386]/40 focus:border-[#155386]"
                     :disabled="isTyping"
                 >
                 <button
                     type="submit"
-                    class="text-white px-4 py-2 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
-                    style="background-color: #155386;"
-                    @mouseenter="$el.style.backgroundColor = '#1F363D'"
-                    @mouseleave="$el.style.backgroundColor = '#155386'"
+                    aria-label="Send message"
+                    class="bg-[#155386] hover:bg-[#1F363D] active:scale-[0.97] text-white px-4 py-2 rounded-lg transition-[background-color,transform,opacity] duration-150 ease-out disabled:opacity-50 disabled:cursor-not-allowed"
                     :disabled="!newMessage.trim() || isTyping"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -149,11 +146,6 @@ function chatbot() {
         init() {
             // Clear chat on every page load/refresh
             this.clearChat();
-            
-            // Also check if user just logged out (page reload after logout)
-            window.addEventListener('load', () => {
-                this.clearChat();
-            });
         },
 
         clearChat() {
@@ -173,7 +165,7 @@ function chatbot() {
         addWelcomeMessage() {
             this.messages.push({
                 role: 'assistant',
-                content: 'Hi there! 👋 Thanks for reaching out to Konstructo. How can I help you today?',
+                content: 'Hi there. How can I help with your building permit today?',
                 timestamp: new Date().toISOString()
             });
         },
@@ -203,20 +195,6 @@ function chatbot() {
             
             // Add some styling for sections (all caps followed by colon)
             formatted = formatted.replace(/([A-Z\s]+:)/g, '<span class="font-bold text-blue-700">$1</span>');
-            
-            // Add emojis if missing for common sections
-            if (formatted.includes('REQUIREMENTS') && !formatted.includes('📋')) {
-                formatted = '📋 ' + formatted;
-            }
-            if (formatted.includes('FEES') && !formatted.includes('💰')) {
-                formatted = '💰 ' + formatted;
-            }
-            if (formatted.includes('WHERE') && !formatted.includes('📍')) {
-                formatted = '📍 ' + formatted;
-            }
-            if (formatted.includes('PROCESS') && !formatted.includes('📝')) {
-                formatted = '📝 ' + formatted;
-            }
             
             return formatted;
         },
@@ -328,7 +306,4 @@ function chatbot() {
     }
 }
 </script>
-@endpush
-@push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 @endpush

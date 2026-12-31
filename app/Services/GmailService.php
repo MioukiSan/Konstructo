@@ -26,16 +26,15 @@ class GmailService
     private function initialize()
     {
         try {
-            $refreshToken = env('GOOGLE_REFRESH_TOKEN');
-            $clientId = env('GOOGLE_CLIENT_ID');
-            $clientSecret = env('GOOGLE_CLIENT_SECRET');
+            $refreshToken = config('services.google.refresh_token');
+            $clientId = config('services.google.client_id');
+            $clientSecret = config('services.google.client_secret');
             
             Log::info('GmailService initialization', [
                 'has_refresh_token' => !empty($refreshToken),
                 'has_client_id' => !empty($clientId),
                 'has_client_secret' => !empty($clientSecret),
                 'refresh_token_length' => strlen($refreshToken ?? 0),
-                'refresh_token_prefix' => substr($refreshToken ?? '', 0, 15) . '...'
             ]);
             
             if (empty($refreshToken) || empty($clientId) || empty($clientSecret)) {
@@ -49,7 +48,7 @@ class GmailService
             $this->client->setClientSecret($clientSecret);
             $this->client->setAccessType('offline');
             $this->client->setApprovalPrompt('force');
-            $this->client->setRedirectUri(env('GOOGLE_REDIRECT_URI', 'http://localhost'));
+            $this->client->setRedirectUri(config('services.google.redirect_uri', 'http://localhost'));
             $this->client->setScopes([Google_Service_Gmail::MAIL_GOOGLE_COM]);
             
             $this->client->refreshToken($refreshToken);
@@ -103,7 +102,7 @@ class GmailService
      */
     private function sendEmailInternal($to, $subject, $htmlContent, $fromEmail = null, $fromName = 'Konstructo')
     {
-        $fromEmail = $fromEmail ?? env('MAIL_FROM_ADDRESS', 'noreply@konstructo.com');
+        $fromEmail = $fromEmail ?? config('mail.from.address', 'noreply@konstructo.com');
         
         Log::info('📧 Attempting to send email', [
             'to' => $to,
@@ -441,7 +440,7 @@ class GmailService
      */
     private function getORVerificationEmailContent($applicationNumber, $applicantName, $applicationId, $cpdoName)
     {
-        $appUrl = env('APP_URL') . "/applicant/application-details/{$applicationId}";
+        $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$applicationId}";
         $greeting = $applicantName ? "Dear " . $applicantName . "," : "Dear Valued User,";
         
         $formattedNumber = $applicationNumber;
@@ -534,7 +533,7 @@ class GmailService
      */
     private function getORRejectionEmailContent($applicationNumber, $applicantName, $applicationId, $cpdoName, $reason)
     {
-        $appUrl = env('APP_URL') . "/applicant/application-details/{$applicationId}";
+        $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$applicationId}";
         $greeting = $applicantName ? "Dear " . $applicantName . "," : "Dear Valued User,";
         
         $formattedNumber = $applicationNumber;
@@ -633,7 +632,7 @@ class GmailService
      */
     private function getCertificateUploadedEmailContent($applicationNumber, $applicantName, $certificateLink, $applicationId, $cpdoName, $certificateType)
     {
-        $appUrl = env('APP_URL') . "/applicant/application-details/{$applicationId}";
+        $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$applicationId}";
         $greeting = $applicantName ? "Dear " . $applicantName . "," : "Dear Valued User,";
         
         $formattedNumber = $applicationNumber;
@@ -734,7 +733,7 @@ class GmailService
      */
     private function getCPDOApprovalEmailContent($applicationNumber, $applicantName, $applicationId, $cpdoName)
     {
-        $appUrl = env('APP_URL') . "/applicant/application-details/{$applicationId}";
+        $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$applicationId}";
         $greeting = $applicantName ? "Dear " . $applicantName . "," : "Dear Valued User,";
         
         $formattedNumber = $applicationNumber;
@@ -828,7 +827,7 @@ class GmailService
      */
     private function getCPDORejectionEmailContent($applicationNumber, $applicantName, $applicationId, $cpdoName, $remarks = null)
     {
-        $appUrl = env('APP_URL') . "/applicant/application-details/{$applicationId}";
+        $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$applicationId}";
         $greeting = $applicantName ? "Dear " . $applicantName . "," : "Dear Valued User,";
         
         $remarksHtml = '';
@@ -923,8 +922,8 @@ class GmailService
      */
     private function getCPDOAssessmentEmailContent($applicantName, $applicationNumber, $assessmentData, $applicationId)
     {
-        $appUrl = env('APP_URL') . "/applicant/application-details/{$applicationId}";
-        $printUrl = env('APP_URL') . "/applicant/print-receipt/{$applicationId}";
+        $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$applicationId}";
+        $printUrl = rtrim((string) config('app.url'), '/') . "/applicant/print-receipt/{$applicationId}";
         $greeting = $applicantName ? "Dear " . $applicantName . "," : "Dear Valued User,";
         
         $formatAmount = function($amount) {
@@ -1186,7 +1185,7 @@ HTML;
     private function getCredentialsEmailContent($name, $username, $password, $isReset = false)
     {
         $greeting = $name ? "Dear " . $name . "," : "Dear Valued User,";
-        $loginUrl = env('APP_URL') . '/login';
+        $loginUrl = rtrim((string) config('app.url'), '/') . '/login';
         
         $introText = $isReset 
             ? "Your password has been reset by an administrator. Please find your new login credentials below:"
@@ -1293,7 +1292,7 @@ HTML;
      */
     private function getApplicationSubmittedEmailContent($applicationNumber, $applicantName, $applicationId)
     {
-        $appUrl = env('APP_URL') . "/applicant/application-details/{$applicationId}";
+        $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$applicationId}";
         $greeting = $applicantName ? "Dear " . $applicantName . "," : "Dear Valued User,";
         
         $formattedNumber = $applicationNumber;
@@ -1401,7 +1400,7 @@ HTML;
      */
     private function getAssessmentEmailContent($applicationNumber, $applicantName, $assessmentData, $applicationId)
     {
-        $appUrl = env('APP_URL') . "/applicant/application-details/{$applicationId}";
+        $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$applicationId}";
         $greeting = $applicantName ? "Dear " . $applicantName . "," : "Dear Valued User,";
         
         $formatAmount = function($amount) {
@@ -1692,7 +1691,7 @@ HTML;
                         </div>
                         
                         <div style='text-align: center;'>
-                            <a href='" . env('APP_URL') . "/login' class='button'>Login to Your Account</a>
+                            <a href='" . rtrim((string) config('app.url'), '/') . "/login' class='button'>Login to Your Account</a>
                         </div>
                         
                         <div class='divider'></div>
@@ -1763,7 +1762,7 @@ HTML;
                         {$reasonHtml}
                         
                         <div style='text-align: center;'>
-                            <a href='" . env('APP_URL') . "/register' class='button'>Create New Account</a>
+                            <a href='" . rtrim((string) config('app.url'), '/') . "/register' class='button'>Create New Account</a>
                         </div>
                         
                         <div class='divider'></div>
@@ -1829,7 +1828,7 @@ HTML;
                         {$userInfo}
                         
                         <div style='text-align: center;'>
-                            <a href='" . env('APP_URL') . "/admin/settings' class='button'>Go to Admin Panel</a>
+                            <a href='" . rtrim((string) config('app.url'), '/') . "/admin/settings' class='button'>Go to Admin Panel</a>
                         </div>
                         
                         <div class='divider'></div>
@@ -1870,7 +1869,7 @@ HTML;
  */
 private function getStatusEmailContent($status, $applicationNumber, $applicantName, $applicationId, $additionalData = [])
 {
-    $appUrl = env('APP_URL') . "/applicant/application-details/{$applicationId}";
+    $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$applicationId}";
     $statusDisplay = ucfirst(str_replace('-', ' ', $status));
     
     $statusColors = [
@@ -2013,7 +2012,7 @@ private function getStatusEmailContent($status, $applicationNumber, $applicantNa
      */
     private function getMissingDocumentsEmailContent($applicationNumber, $applicantName, $missingDocuments, $applicationId, $remarks = null)
     {
-        $appUrl = env('APP_URL') . "/applicant/application-details/{$applicationId}";
+        $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$applicationId}";
         
         $documentList = '<div style="margin: 20px 0;">';
         foreach ($missingDocuments as $doc) {
@@ -2153,7 +2152,7 @@ public function sendPaymentOrderCreatedToApplicantEmail($to, $applicantName, $ap
  */
 private function getAssessmentsReadyEmailContent($treasurerName, $applicationNumber, $applicantName, $applicationId, $buildingPermitFee, $cpdoFee, $totalAmount)
 {
-    $appUrl = env('APP_URL') . "/staff/payment-assessments";
+    $appUrl = rtrim((string) config('app.url'), '/') . "/staff/payment-assessments";
     $greeting = $treasurerName ? "Dear Treasurer " . $treasurerName . "," : "Dear Treasurer,";
     
     $formattedNumber = $applicationNumber;
@@ -2270,7 +2269,7 @@ private function getAssessmentsReadyEmailContent($treasurerName, $applicationNum
  */
 private function getORUploadedToTreasurerEmailContent($treasurerName, $applicationNumber, $applicantName, $applicationId, $orLink)
 {
-    $appUrl = env('APP_URL') . "/staff/payment-assessments";
+    $appUrl = rtrim((string) config('app.url'), '/') . "/staff/payment-assessments";
     $greeting = $treasurerName ? "Dear Treasurer " . $treasurerName . "," : "Dear Treasurer,";
     
     $formattedNumber = $applicationNumber;
@@ -2368,7 +2367,7 @@ private function getORUploadedToTreasurerEmailContent($treasurerName, $applicati
  */
 private function getPaymentOrderCreatedEmailContent($applicantName, $applicationNumber, $orderNumber, $applicationId, $totalAmount)
 {
-    $appUrl = env('APP_URL') . "/applicant/application-details/{$applicationId}";
+    $appUrl = rtrim((string) config('app.url'), '/') . "/applicant/application-details/{$applicationId}";
     $greeting = $applicantName ? "Dear " . $applicantName . "," : "Dear Valued User,";
     
     $formattedNumber = $applicationNumber;

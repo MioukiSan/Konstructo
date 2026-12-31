@@ -94,7 +94,7 @@
                 </div>
                 
                 <!-- Notification Component -->
-                <x-notification-dropdown :notifications="getSampleNotifications()" />
+                <x-notification-dropdown />
             </div>
         </div>
     </div>
@@ -223,12 +223,6 @@ function updateUserProfileData() {
 
 // Listen for avatar updates from profile page
 document.addEventListener('DOMContentLoaded', function() {
-    // Check for avatar update every 3 seconds (polling)
-    setInterval(updateHeaderAvatar, 3000);
-    
-    // Check for profile updates (position/specialization) every 5 seconds
-    setInterval(updateUserProfileData, 5000);
-    
     // Also listen for custom events (if you want to trigger update immediately after upload)
     window.addEventListener('avatarUpdated', function() {
         updateHeaderAvatar();
@@ -337,56 +331,3 @@ setInterval(updateDateTime, 1000);
     }
 }
 </style>
-
-<!-- Helper function to provide sample notifications -->
-@php
-function getSampleNotifications() {
-    return [
-        [
-            'type' => 'application',
-            'actor' => 'Building Official',
-            'action' => 'updated your application status',
-            'details' => 'Your building permit application is now under review',
-            'time' => '5 minutes ago',
-            'read' => false,
-            'priority' => 'high'
-        ],
-        [
-            'type' => 'success',
-            'actor' => 'System',
-            'action' => 'approved your application',
-            'details' => 'Building permit APP-2025-001 has been approved',
-            'time' => '2 hours ago',
-            'read' => false,
-            'priority' => 'high'
-        ],
-        [
-            'type' => 'message',
-            'actor' => 'Support Team',
-            'action' => 'sent you a message',
-            'details' => 'Regarding your document requirements',
-            'time' => '1 day ago',
-            'read' => true,
-            'priority' => 'medium'
-        ],
-        [
-            'type' => 'reminder',
-            'actor' => 'System',
-            'action' => 'reminder: Submit requirements',
-            'details' => 'Please submit your structural plans within 3 days',
-            'time' => '2 days ago',
-            'read' => true,
-            'priority' => 'medium'
-        ],
-        [
-            'type' => 'application',
-            'actor' => 'Reviewer',
-            'action' => 'requested changes',
-            'details' => 'Please update your architectural plans',
-            'time' => '3 days ago',
-            'read' => true,
-            'priority' => 'low'
-        ],
-    ];
-}
-@endphp

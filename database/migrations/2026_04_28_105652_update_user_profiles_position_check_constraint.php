@@ -16,8 +16,8 @@ return new class extends Migration
             // Add new check constraint with 'mayor' allowed
             DB::statement("ALTER TABLE user_profiles ADD CONSTRAINT user_profiles_position_check CHECK (position = ANY (ARRAY['engineer', 'architect', 'BFP', 'cpdo', 'administrative_aide', 'treasurer', 'assessor', 'mayor', NULL]))");
         }
-        // For MySQL
-        else {
+        // For MySQL / MariaDB
+        elseif (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             // MySQL doesn't have check constraints like PostgreSQL,
             // but if you have an ENUM column, you need to modify it:
             DB::statement("ALTER TABLE user_profiles MODIFY COLUMN position ENUM('engineer', 'architect', 'BFP', 'cpdo', 'administrative_aide', 'treasurer', 'assessor', 'mayor') NULL");

@@ -420,9 +420,10 @@ public function uploadCertificate(Request $request, $id)
             $extension = $file->getClientOriginalExtension();
             $filename = 'fsec_' . $application->application_number . '_' . time() . '.' . $extension;
             
-            // Store file in storage/app/public/fsec
-            $path = $file->storeAs('fsec', $filename, 'public');
-            $fullPath = Storage::url($path);
+            // Store file on configured uploads disk (public locally, s3 on Laravel Cloud)
+            $disk = (string) config('filesystems.uploads_disk', 'public');
+            $path = $file->storeAs('fsec', $filename, $disk);
+            $fullPath = Storage::disk($disk)->url($path);
             
             Log::info('File uploaded', [
                 'original_name' => $originalFilename,
@@ -525,10 +526,12 @@ public function uploadCertificate(Request $request, $id)
             }
 
             // Delete the file from storage
-            $path = str_replace('/storage', '', $bfpData->fsec_link);
-            if (Storage::disk('public')->exists($path)) {
-                Storage::disk('public')->delete($path);
-                Log::info('File deleted from storage', ['path' => $path]);
+            $disk = (string) config('filesystems.uploads_disk', 'public');
+            $parsedPath = ltrim((string) parse_url($bfpData->fsec_link, PHP_URL_PATH), '/');
+            $path = str_starts_with($parsedPath, 'storage/') ? substr($parsedPath, strlen('storage/')) : $parsedPath;
+            if ($path !== '' && Storage::disk($disk)->exists($path)) {
+                Storage::disk($disk)->delete($path);
+                Log::info('File deleted from storage', ['path' => $path, 'disk' => $disk]);
             }
 
             // Clear the FSEC fields
@@ -1992,7 +1995,7 @@ private function sendStaffStatusChangeEmail($staff, $application, $statusDisplay
                 </div>
                 
                 <div style='text-align: center;'>
-                    <a href='" . env('APP_URL') . "/staff/application-details/{$application->id}' class='button'>View Application Details</a>
+                    <a href='" . rtrim((string) config('app.url'), '/') . "/staff/application-details/{$application->id}' class='button'>View Application Details</a>
                 </div>
             </div>
             <div class='footer'>

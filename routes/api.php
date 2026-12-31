@@ -1,7 +1,3 @@
 <?php
 
-use App\Http\Controllers\Api\ChatController;
-use Illuminate\Support\Facades\Route;
-
-Route::post('/chat/send', [ChatController::class, 'send']);
-Route::get('/chat/history', [ChatController::class, 'history']);
+// Chat routes moved to routes/web.php under ['auth', 'hub.session', 'throttle:20,1'].

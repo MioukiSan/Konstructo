@@ -14,6 +14,9 @@ class SettingsController extends Controller
     public function index(Request $request)
     {
         $currentTab = $request->get('tab', 'system-logs');
+        if (!in_array($currentTab, ['system-logs', 'application-logs'], true)) {
+            $currentTab = 'system-logs';
+        }
         
         $systemLogs = null;
         $applicationLogs = null;
@@ -59,6 +62,9 @@ class SettingsController extends Controller
                     case 'month':
                         $query->whereMonth('created_at', now()->month)
                               ->whereYear('created_at', now()->year);
+                        break;
+                    case 'year':
+                        $query->whereYear('created_at', now()->year);
                         break;
                 }
             }
@@ -130,6 +136,9 @@ class SettingsController extends Controller
                     case 'month':
                         $query->whereMonth('created_at', now()->month)
                               ->whereYear('created_at', now()->year);
+                        break;
+                    case 'year':
+                        $query->whereYear('created_at', now()->year);
                         break;
                 }
             }

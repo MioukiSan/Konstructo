@@ -3,14 +3,14 @@
 <!-- Notification Dropdown Component -->
 <div class="relative" x-data="notificationComponent()" x-init="init()" @click.away="open = false">
     <!-- Notification Bell Button -->
-    <button @click="toggleDropdown()" class="relative h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-all duration-200 focus:outline-none">
+    <button @click="toggleDropdown()" aria-label="Notifications" class="relative h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white/20 hover:bg-white/30 active:scale-[0.97] flex items-center justify-center transition-[background-color,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50">
         <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
         </svg>
         
         <!-- Notification Badge -->
         <template x-if="unreadCount > 0">
-            <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 sm:h-5 sm:w-5 flex items-center justify-center shadow-sm animate-pulse">
+            <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 sm:h-5 sm:w-5 flex items-center justify-center shadow-sm tabular-nums">
                 <span x-text="unreadCount > 9 ? '9+' : unreadCount"></span>
             </span>
         </template>
@@ -18,13 +18,15 @@
 
     <!-- Announcement Toast -->
     <div x-show="showToast" 
-         x-transition:enter="transition ease-out duration-300"
-         x-transition:enter-start="opacity-0 translate-y-2"
+         x-cloak
+         style="display: none;"
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 -translate-y-2"
          x-transition:enter-end="opacity-100 translate-y-0"
-         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave="transition ease-out duration-150"
          x-transition:leave-start="opacity-100 translate-y-0"
-         x-transition:leave-end="opacity-0 translate-y-2"
-         class="fixed bottom-4 right-4 max-w-sm w-full bg-white rounded-xl shadow-2xl border-l-4 z-[9999]"
+         x-transition:leave-end="opacity-0 -translate-y-2"
+         class="fixed top-20 right-4 max-w-sm w-[calc(100vw-2rem)] bg-white rounded-xl shadow-lg border border-gray-200 border-l-4 z-[9999]"
          :class="{
              'border-blue-500': toastColor === 'blue',
              'border-green-500': toastColor === 'green',
@@ -76,13 +78,14 @@
 
     <!-- Dropdown Menu -->
     <div x-show="open" 
+         x-cloak
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0 scale-95"
          x-transition:enter-end="opacity-100 scale-100"
-         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave="transition ease-out duration-150"
          x-transition:leave-start="opacity-100 scale-100"
          x-transition:leave-end="opacity-0 scale-95"
-         class="absolute right-0 mt-2 w-[380px] sm:w-[420px] md:w-[480px] bg-white rounded-xl shadow-lg border border-gray-100 z-50"
+         class="origin-top-right absolute right-0 mt-2 w-[380px] sm:w-[420px] md:w-[480px] bg-white rounded-xl shadow-lg border border-gray-100 z-50"
          style="display: none;">
         
         <!-- Header -->
@@ -379,17 +382,6 @@ function notificationComponent() {
             
             if (recentAnnouncements.length === 0) {
                 console.log('No recent announcements to show');
-                
-                // FOR TESTING: Force show the first announcement if any exist
-                const firstAnnouncement = this.notifications.find(n => n.type === 'new_announcement');
-                if (firstAnnouncement && !this.toastShownForIds.includes(firstAnnouncement.id)) {
-                    console.log('FORCE SHOWING FIRST ANNOUNCEMENT FOR TESTING');
-                    setTimeout(() => {
-                        this.showAnnouncementToast(firstAnnouncement);
-                        this.toastShownForIds.push(firstAnnouncement.id);
-                        localStorage.setItem('konstructo_toast_shown', JSON.stringify(this.toastShownForIds));
-                    }, 1000);
-                }
                 return;
             }
             
@@ -581,34 +573,7 @@ function notificationComponent() {
     }
 }
 </script>
-@push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-@endpush
 <style>
-/* Toast positioning and z-index */
-.fixed.bottom-4.right-4 {
-    position: fixed;
-    bottom: 1rem;
-    right: 1rem;
-    z-index: 9999 !important;
-}
-
-/* Animation for toast */
-@keyframes slideIn {
-    from {
-        transform: translateX(100%);
-        opacity: 0;
-    }
-    to {
-        transform: translateX(0);
-        opacity: 1;
-    }
-}
-
-.toast-slide-in {
-    animation: slideIn 0.3s ease-out;
-}
-
 /* Line clamp for long messages */
 .line-clamp-2 {
     display: -webkit-box;
