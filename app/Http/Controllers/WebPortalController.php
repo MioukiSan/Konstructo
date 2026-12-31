@@ -237,9 +237,16 @@ class WebPortalController extends Controller
 
     public function usersList(): JsonResponse
     {
-        $users = User::where('id', '!=', auth()->id())
-            ->select('id', 'first_name', 'last_name', 'email')
-            ->get()
+        /** @var User|null $current */
+        $current = auth()->user();
+        $query = User::where('id', '!=', auth()->id())
+            ->select('id', 'first_name', 'last_name', 'email', 'role');
+
+        if ($current === null || ! in_array($current->role, ['staff', 'admin'], true)) {
+            $query->whereIn('role', ['staff', 'admin']);
+        }
+
+        $users = $query->get()
             ->map(function (User $user): array {
                 return [
                     'id' => $user->id,

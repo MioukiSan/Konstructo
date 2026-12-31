@@ -20,7 +20,7 @@ Route::middleware(['auth', 'hub.session'])->group(function () {
 Route::middleware(['auth', 'hub.session'])->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
-    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->whereUuid('id');
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead']);
 });
 
@@ -50,6 +50,7 @@ Route::prefix('staff')->name('staff.')->middleware(['auth', 'hub.session', 'role
     Route::get('/applications/recent-activities', [App\Http\Controllers\Staff\DashboardController::class, 'getRecentActivities'])->name('applications.recent-activities');
     Route::get('/applications/upcoming-deadlines', [App\Http\Controllers\Staff\DashboardController::class, 'getUpcomingDeadlines'])->name('applications.upcoming-deadlines');
     Route::post('/applications/restore-multiple', [App\Http\Controllers\Staff\ApplicationController::class, 'restoreMultiple'])->name('applications.restore-multiple');
+    Route::get('/applications/{id}/fsec-file', [App\Http\Controllers\Staff\ApplicationController::class, 'downloadFsecFile'])->whereNumber('id')->name('applications.fsec-file');
 
     // ========== OWNERSHIP VERIFICATIONS DASHBOARD ROUTE ==========
     Route::get('/ownership-verifications/dashboard', [App\Http\Controllers\Staff\DashboardController::class, 'getOwnershipVerificationsForDashboard']);

@@ -278,6 +278,13 @@ class HubSsoController extends Controller
             abort(400, 'Invalid identity payload received from Hub.');
         }
 
+        if (isset($payload['status']) && strtolower((string) $payload['status']) !== 'active') {
+            abort(403, 'Your Hub account is not active.');
+        }
+        if (array_key_exists('can_access_konstrukto', $payload) && ! (bool) $payload['can_access_konstrukto']) {
+            abort(403, 'Your Hub account is not authorized for Konstrukto.');
+        }
+
         $email = strtolower(trim((string) ($payload['email'] ?? '')));
         if ($email === '') {
             $email = "{$hubUserId}@konstrukto.ligao.gov.ph";

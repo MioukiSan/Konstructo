@@ -35,3 +35,8 @@ Thumbs.db
 **/caddy
 frankenphp
 frankenphp-worker.php
+
+.aws/
+/graphify-out/
+*.sqlite
+*.sqlite-journal

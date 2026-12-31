@@ -71,9 +71,13 @@ class SettingsController extends Controller
             
             // Sorting
             if ($request->filled('sort')) {
-                $direction = $request->get('direction', 'asc');
-                
-                switch($request->sort) {
+                $direction = in_array(strtolower((string) $request->get('direction', 'asc')), ['asc', 'desc'], true)
+                    ? strtolower((string) $request->get('direction', 'asc'))
+                    : 'asc';
+                $allowedSystemSorts = ['created_at', 'action', 'status', 'ip_address', 'description', 'id'];
+                $sort = (string) $request->sort;
+
+                switch ($sort) {
                     case 'name':
                         $query->join('users', 'activity_logs.user_id', '=', 'users.id')
                               ->orderBy('users.first_name', $direction)
@@ -86,7 +90,8 @@ class SettingsController extends Controller
                               ->select('activity_logs.*');
                         break;
                     default:
-                        $query->orderBy($request->sort, $direction);
+                        $safeSort = in_array($sort, $allowedSystemSorts, true) ? $sort : 'created_at';
+                        $query->orderBy($safeSort, $direction);
                 }
             }
             
@@ -145,9 +150,13 @@ class SettingsController extends Controller
             
             // Sorting
             if ($request->filled('sort')) {
-                $direction = $request->get('direction', 'asc');
-                
-                switch($request->sort) {
+                $direction = in_array(strtolower((string) $request->get('direction', 'asc')), ['asc', 'desc'], true)
+                    ? strtolower((string) $request->get('direction', 'asc'))
+                    : 'asc';
+                $allowedAppSorts = ['created_at', 'action', 'ip_address', 'remarks', 'id'];
+                $sort = (string) $request->sort;
+
+                switch ($sort) {
                     case 'reviewer':
                         $query->join('users', 'application_review_activities.reviewer_id', '=', 'users.id')
                               ->orderBy('users.first_name', $direction)
@@ -160,7 +169,8 @@ class SettingsController extends Controller
                               ->select('application_review_activities.*');
                         break;
                     default:
-                        $query->orderBy($request->sort, $direction);
+                        $safeSort = in_array($sort, $allowedAppSorts, true) ? $sort : 'created_at';
+                        $query->orderBy($safeSort, $direction);
                 }
             }
             
@@ -232,7 +242,7 @@ private function exportAsCSV($logs, $type, $filename)
                 $date = $dateTime->format('Y-m-d'); // Excel recognizes YYYY-MM-DD
                 $time = $dateTime->format('H:i:s');
                 
-                fputcsv($handle, [
+                fputcsv($handle, array_map([$this, 'safeCsvCell'], [
                     $userName,
                     $username,
                     $log->action,
@@ -240,7 +250,7 @@ private function exportAsCSV($logs, $type, $filename)
                     $date,
                     $time,
                     $log->status ?? 'success'
-                ]);
+                ]));
             }
         } else {
             fputcsv($handle, [
@@ -271,7 +281,7 @@ private function exportAsCSV($logs, $type, $filename)
                 ];
                 $action = $actionLabels[$log->action] ?? ucfirst(str_replace('_', ' ', $log->action));
                 
-                fputcsv($handle, [
+                fputcsv($handle, array_map([$this, 'safeCsvCell'], [
                     $reviewerName,
                     $appNumber,
                     $action,
@@ -281,7 +291,7 @@ private function exportAsCSV($logs, $type, $filename)
                     $date,
                     $time,
                     $log->ip_address ?? 'N/A'
-                ]);
+                ]));
             }
         }
         
@@ -302,11 +312,12 @@ private function exportAsHTML($logs, $type, $filename)
 
 private function generateLogsHTML($logs, $type)
 {
+    $safeType = $type === 'application' ? 'application' : 'system';
     $html = '<!DOCTYPE html>
     <html>
     <head>
         <meta charset="UTF-8">
-        <title>Konstructo ' . ucfirst($type) . ' Logs Export - ' . date('Y-m-d H:i:s') . '</title>
+        <title>Konstructo ' . e(ucfirst($safeType)) . ' Logs Export - ' . date('Y-m-d H:i:s') . '</title>
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
         <style>
             * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -427,7 +438,7 @@ private function generateLogsHTML($logs, $type)
         <div class="container">
             <div class="header">
                 <div>
-                    <h1>Konstructo ' . ucfirst($type) . ' Logs Export</h1>
+                    <h1>Konstructo ' . e(ucfirst($safeType)) . ' Logs Export</h1>
                     <div class="header-date">Generated: ' . date('F d, Y g:i:s A') . '</div>
                 </div>
                 <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
@@ -579,8 +590,11 @@ private function getSystemLogsForExport($request)
         }
     }
     
-    $sort = $request->get('sort', 'created_at');
-    $direction = $request->get('direction', 'desc');
+    $allowedSystemSorts = ['created_at', 'action', 'status', 'ip_address', 'description', 'id'];
+    $rawSort = (string) $request->get('sort', 'created_at');
+    $sort = in_array($rawSort, $allowedSystemSorts, true) ? $rawSort : 'created_at';
+    $rawDirection = strtolower((string) $request->get('direction', 'desc'));
+    $direction = in_array($rawDirection, ['asc', 'desc'], true) ? $rawDirection : 'desc';
     $query->orderBy($sort, $direction);
     
     return $query->get();
@@ -630,10 +644,23 @@ private function getApplicationLogsForExport($request)
         }
     }
     
-    $sort = $request->get('sort', 'created_at');
-    $direction = $request->get('direction', 'desc');
+    $allowedAppSorts = ['created_at', 'action', 'ip_address', 'remarks', 'id'];
+    $rawSort = (string) $request->get('sort', 'created_at');
+    $sort = in_array($rawSort, $allowedAppSorts, true) ? $rawSort : 'created_at';
+    $rawDirection = strtolower((string) $request->get('direction', 'desc'));
+    $direction = in_array($rawDirection, ['asc', 'desc'], true) ? $rawDirection : 'desc';
     $query->orderBy($sort, $direction);
     
     return $query->get();
+}
+
+private function safeCsvCell(mixed $value): string
+{
+    $text = (string) ($value ?? '');
+    if ($text !== '' && in_array($text[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+        return "'".$text;
+    }
+
+    return $text;
 }
 }

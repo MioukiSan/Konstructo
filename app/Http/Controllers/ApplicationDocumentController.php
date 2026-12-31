@@ -127,6 +127,16 @@ class ApplicationDocumentController extends Controller
 
             $documentLinks = $request->document_links;
             $applicationId = $request->application_id;
+
+            foreach ($documentLinks as $key => $link) {
+                if (is_string($link) && trim($link) !== '' && ! $this->isValidGoogleDriveLink(trim($link))) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Only valid https://drive.google.com or https://docs.google.com links are allowed.',
+                        'errors' => ["document_links.{$key}" => ['Invalid Google Drive link.']],
+                    ], 422);
+                }
+            }
             
             // Check if we have an existing draft
             $applicationDoc = ApplicationDocument::where('user_id', $user->id)
@@ -378,28 +388,29 @@ class ApplicationDocumentController extends Controller
      */
     private function isValidGoogleDriveLink($link)
     {
-        $patterns = [
-            '/drive\.google\.com\/file\/d\//',
-            '/drive\.google\.com\/drive\/folders\//',
-            '/drive\.google\.com\/open\?id=/',
-            '/docs\.google\.com\/document\/d\//',
-            '/docs\.google\.com\/spreadsheets\/d\//',
-            '/docs\.google\.com\/presentation\/d\//',
-            '/drive\.google\.com\/folderview\?id=/',
-            '/drive\.google\.com\/uc\?export=download&id=/'
-        ];
-
-        foreach ($patterns as $pattern) {
-            if (preg_match($pattern, $link)) {
-                return true;
-            }
+        if (! is_string($link)) {
+            return false;
         }
 
-        if (strpos($link, 'drive.google.com') !== false || strpos($link, 'docs.google.com') !== false) {
-            return true;
+        $trimmed = trim($link);
+        if ($trimmed === '' || ! filter_var($trimmed, FILTER_VALIDATE_URL)) {
+            return false;
         }
 
-        return false;
+        $parts = parse_url($trimmed);
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        $path = (string) ($parts['path'] ?? '');
+
+        if (! in_array($scheme, ['https', 'http'], true)) {
+            return false;
+        }
+
+        if (! in_array($host, ['drive.google.com', 'docs.google.com'], true)) {
+            return false;
+        }
+
+        return $path !== '' && $path !== '/';
     }
 
     /**

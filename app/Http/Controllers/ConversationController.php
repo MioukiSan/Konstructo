@@ -14,14 +14,6 @@ class ConversationController extends Controller
 {
     public function index()
     {
-        // For testing, get the first user if not authenticated
-        if (!Auth::check()) {
-            // For development, you can use a specific user
-            // Remove this in production
-            $user = User::first();
-            Auth::login($user);
-        }
-        
         $conversations = Auth::user()->conversations()
             ->with(['participants', 'lastMessage'])
             ->get()

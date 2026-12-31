@@ -15,6 +15,8 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    'private_disk' => env('PRIVATE_UPLOADS_DISK', env('FILESYSTEM_DISK', 'local')),
+
     'uploads_disk' => env('FILESYSTEM_UPLOADS_DISK', env('FILESYSTEM_DISK', 'public') === 'local' ? 'public' : env('FILESYSTEM_DISK', 'public')),
 
     /*

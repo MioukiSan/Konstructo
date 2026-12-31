@@ -420,10 +420,10 @@ public function uploadCertificate(Request $request, $id)
             $extension = $file->getClientOriginalExtension();
             $filename = 'fsec_' . $application->application_number . '_' . time() . '.' . $extension;
             
-            // Store file on configured uploads disk (public locally, s3 on Laravel Cloud)
-            $disk = (string) config('filesystems.uploads_disk', 'public');
+            // Store file on configured private uploads disk (S3/R2 on Laravel Cloud, local in dev)
+            $disk = (string) config('filesystems.private_disk', 'local');
             $path = $file->storeAs('fsec', $filename, $disk);
-            $fullPath = Storage::disk($disk)->url($path);
+            $fullPath = route('staff.applications.fsec-file', ['id' => $application->id]);
             
             Log::info('File uploaded', [
                 'original_name' => $originalFilename,
@@ -1434,9 +1434,13 @@ private function getActionDisplayText($activity)
     /**
  * Update application status
  */
-public function updateStatus(Request $request, $id)
-{
-    Log::info('========== UPDATE STATUS START ==========');
+    public function updateStatus(Request $request, $id)
+    {
+        if ($denied = $this->denyIfMonitoring()) {
+            return $denied;
+        }
+
+        Log::info('========== UPDATE STATUS START ==========');
     Log::info('updateStatus called', [
         'application_id' => $id,
         'status' => $request->status,
@@ -2166,6 +2170,10 @@ public function addNote(Request $request, $id)
      */
     public function verifyDocuments(Request $request, $id)
     {
+        if ($denied = $this->denyUnlessPosition(['engineer', 'architect'])) {
+            return $denied;
+        }
+
         $validator = Validator::make($request->all(), [
             'verified' => 'required|boolean',
             'remarks' => 'nullable|string'
@@ -2560,6 +2568,10 @@ public function addNote(Request $request, $id)
      */
     public function destroy(Request $request, $id)
     {
+        if ($denied = $this->denyIfMonitoring()) {
+            return $denied;
+        }
+
         try {
             $application = ApplicationDocument::find($id);
             
@@ -2749,6 +2761,10 @@ public function addNote(Request $request, $id)
      */
     public function archive($id)
     {
+        if ($denied = $this->denyIfMonitoring()) {
+            return $denied;
+        }
+
         try {
             $application = ApplicationDocument::findOrFail($id);
             
@@ -2817,6 +2833,10 @@ public function addNote(Request $request, $id)
      */
     public function restore($id)
     {
+        if ($denied = $this->denyIfMonitoring()) {
+            return $denied;
+        }
+
         try {
             $application = ApplicationDocument::where('is_archived', true)
                 ->where('id', $id)
@@ -2879,6 +2899,10 @@ public function addNote(Request $request, $id)
      */
     public function restoreMultiple(Request $request)
     {
+        if ($denied = $this->denyIfMonitoring()) {
+            return $denied;
+        }
+
         try {
             $request->validate([
                 'ids' => 'required|array',
@@ -3022,6 +3046,10 @@ public function addNote(Request $request, $id)
  */
 public function saveAssessment(Request $request, $id)
 {
+    if ($denied = $this->denyIfMonitoring()) {
+        return $denied;
+    }
+
     Log::info('========== SAVE ASSESSMENT START ==========');
     Log::info('saveAssessment called', [
         'application_id' => $id,
@@ -4708,6 +4736,79 @@ public function exportCPDORatings(Request $request)
             'message' => 'Error exporting CPDO ratings: ' . $e->getMessage()
         ], 500);
     }
+}
+
+public function downloadFsecFile($id)
+{
+    $application = ApplicationDocument::findOrFail($id);
+    $bfpData = BfpApplicationData::where('application_id', $application->id)->first();
+    if (! $bfpData || ! $bfpData->fsec_file_path) {
+        abort(404, 'FSEC document not found.');
+    }
+
+    $relative = (string) $bfpData->fsec_file_path;
+    $privateDisk = (string) config('filesystems.private_disk', 'local');
+    $disk = match (true) {
+        Storage::disk($privateDisk)->exists($relative) => $privateDisk,
+        Storage::disk('local')->exists($relative) => 'local',
+        default => 'public',
+    };
+    if (! Storage::disk($disk)->exists($relative)) {
+        abort(404, 'FSEC file not found.');
+    }
+
+    return Storage::disk($disk)->response($relative, null, [
+        'X-Content-Type-Options' => 'nosniff',
+        'Cache-Control' => 'private, no-store',
+    ]);
+}
+
+private function isKonstruktoAdmin(): bool
+{
+    $user = auth()->user();
+    if (! $user) {
+        return false;
+    }
+
+    return $user->role === 'admin'
+        || in_array('hub_superadmin', (array) ($user->hub_roles ?? []), true);
+}
+
+private function denyIfMonitoring(): ?\Illuminate\Http\JsonResponse
+{
+    if ($this->isKonstruktoAdmin()) {
+        return null;
+    }
+
+    $position = strtolower(trim((string) (auth()->user()?->profile?->position ?? '')));
+    if ($position === 'monitoring') {
+        return response()->json([
+            'success' => false,
+            'message' => 'Monitoring accounts have read-only access.',
+        ], 403);
+    }
+
+    return null;
+}
+
+/**
+ * @param  list<string>  $allowedPositions
+ */
+private function denyUnlessPosition(array $allowedPositions): ?\Illuminate\Http\JsonResponse
+{
+    if ($this->isKonstruktoAdmin()) {
+        return null;
+    }
+
+    $position = strtolower(trim((string) (auth()->user()?->profile?->position ?? '')));
+    if ($position === 'monitoring' || ! in_array($position, $allowedPositions, true)) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Your staff position is not authorized for this action.',
+        ], 403);
+    }
+
+    return null;
 }
 }
    

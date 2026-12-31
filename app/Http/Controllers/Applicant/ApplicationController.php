@@ -735,6 +735,17 @@ class ApplicationController extends Controller
      */
     public function saveEditedPdf(Request $request)
     {
+        $validator = Validator::make($request->all(), [
+            'text_elements' => ['required', 'array', 'max:200'],
+            'iframe_width' => ['required', 'numeric', 'min:100', 'max:10000'],
+            'iframe_height' => ['required', 'numeric', 'min:100', 'max:10000'],
+            'application_number' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['error' => 'Invalid PDF edit parameters.', 'errors' => $validator->errors()], 422);
+        }
+
         try {
             $textElements     = $request->input('text_elements', []);
             $applicationNumber= $request->input('application_number', '');
@@ -803,16 +814,16 @@ class ApplicationController extends Controller
             }
 
             $tempDir = storage_path('app/temp');
-            if (!file_exists($tempDir)) mkdir($tempDir, 0777, true);
+            if (!file_exists($tempDir)) mkdir($tempDir, 0750, true);
 
-            $outputPath = $tempDir . '/application-letter-' . time() . '.pdf';
+            $outputPath = $tempDir . '/application-letter-' . \Illuminate\Support\Str::uuid() . '.pdf';
             $pdf->Output($outputPath, 'F');
 
             return response()->download($outputPath)->deleteFileAfterSend(true);
 
         } catch (\Exception $e) {
             Log::error('Error saving edited PDF: ' . $e->getMessage());
-            return response()->json(['error' => $e->getMessage()], 500);
+            return response()->json(['error' => 'Unable to generate edited PDF.'], 500);
         }
     }
 

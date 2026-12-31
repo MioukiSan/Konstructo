@@ -405,8 +405,11 @@
         if (!resultsContainer) return;
         
         const resultsHtml = results.map(user => `
-            <div onclick="window.startConversationWithUser(${user.id}, '${escapeHtml(user.full_name)}', '${escapeHtml(user.avatar_url || '')}', '${escapeHtml(user.initials || user.full_name.charAt(0))}')" 
-                 class="p-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100 flex items-center gap-3">
+            <div data-user-id="${escapeHtml(String(user.id))}"
+                 data-user-name="${escapeHtml(user.full_name || '')}"
+                 data-user-avatar="${escapeHtml(user.avatar_url || '')}"
+                 data-user-initials="${escapeHtml(user.initials || (user.full_name || '').charAt(0))}"
+                 class="js-start-chat-user p-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100 flex items-center gap-3">
                 <div class="relative">
                     ${user.avatar_url ? 
                         `<img src="${escapeHtml(user.avatar_url)}" class="w-10 h-10 rounded-full object-cover" alt="${escapeHtml(user.full_name)}">` :
@@ -423,6 +426,16 @@
         `).join('');
         
         resultsContainer.innerHTML = resultsHtml || '<div class="text-center text-gray-500 py-4">No users found</div>';
+        resultsContainer.querySelectorAll('.js-start-chat-user').forEach(el => {
+            el.addEventListener('click', () => {
+                window.startConversationWithUser(
+                    Number(el.dataset.userId),
+                    el.dataset.userName || '',
+                    el.dataset.userAvatar || '',
+                    el.dataset.userInitials || ''
+                );
+            });
+        });
     }
     
     // Update avatar display
@@ -810,9 +823,13 @@
     }
     
     function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+        if (text === null || text === undefined) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
     
     function attachConversationClickHandlers() {

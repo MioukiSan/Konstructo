@@ -1700,9 +1700,19 @@ function getCsrfToken() {
 
 function escapeHtml(str) {
     if (!str) return '';
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function safeHttpUrl(url) {
+    if (!url || typeof url !== 'string') return '#';
+    const trimmed = url.trim();
+    if (/^https?:\/\//i.test(trimmed)) return escapeHtml(trimmed);
+    return '#';
 }
 
 // ========== MONITORING ROLE FUNCTIONS ==========
@@ -2546,15 +2556,25 @@ function displayDocumentChecklist(documents) {
                     ${isVerified ? '<span class="text-xs text-green-600">✓ Verified</span>' : ''}
                 </div>
                 <div class="flex gap-2">
-                    ${showViewButton ? `<a href="${escapeHtml(doc.link)}" target="_blank" class="px-2 py-1 text-xs rounded bg-[#155386] text-white hover:bg-[#40798C]">View</a>` : '<span class="text-xs text-gray-400">No file</span>'}
-                    ${showVerifyButton ? `<button onclick="openVerifyDocModal('${doc.key}', '${escapeHtml(doc.name)}', '${escapeHtml(doc.link)}')" class="px-2 py-1 text-xs rounded bg-green-600 text-white hover:bg-green-700">Verify</button>` : ''}
-                    ${showResetButton ? `<button onclick="resetSingleDocumentVerification('${doc.key}', '${escapeHtml(doc.name)}')" class="px-2 py-1 text-xs rounded bg-red-100 text-red-600 hover:bg-red-200 transition" title="Reset verification"><svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>Reset</button>` : ''}
+                    ${showViewButton ? `<a href="${safeHttpUrl(doc.link)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 text-xs rounded bg-[#155386] text-white hover:bg-[#40798C]">View</a>` : '<span class="text-xs text-gray-400">No file</span>'}
+                    ${showVerifyButton ? `<button type="button" data-action="verify-doc" data-doc-key="${escapeHtml(doc.key)}" data-doc-name="${escapeHtml(doc.name)}" data-doc-link="${safeHttpUrl(doc.link)}" class="px-2 py-1 text-xs rounded bg-green-600 text-white hover:bg-green-700">Verify</button>` : ''}
+                    ${showResetButton ? `<button type="button" data-action="reset-doc" data-doc-key="${escapeHtml(doc.key)}" data-doc-name="${escapeHtml(doc.name)}" class="px-2 py-1 text-xs rounded bg-red-100 text-red-600 hover:bg-red-200 transition" title="Reset verification"><svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>Reset</button>` : ''}
                 </div>
             </div>`;
         });
         html += `</div></div>`;
     }
     container.innerHTML = html;
+    container.querySelectorAll('button[data-action="verify-doc"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            openVerifyDocModal(btn.dataset.docKey || '', btn.dataset.docName || '', btn.dataset.docLink || '');
+        });
+    });
+    container.querySelectorAll('button[data-action="reset-doc"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            resetSingleDocumentVerification(btn.dataset.docKey || '', btn.dataset.docName || '');
+        });
+    });
     updateVerificationStats();
 }
 
